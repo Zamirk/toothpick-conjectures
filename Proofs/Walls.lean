@@ -153,13 +153,13 @@ theorem forced {t : ℕ} (ht : 1 ≤ t) {q : Point} (h : q ∈ neighbors (S (t+1
   simp only [L,Near,Prod.ext_iff] at n u ⊢
   omega
 
-theorem clearL {t : ℕ} (ht : 2 ≤ t) {q : Point}
+theorem clearL {t : ℕ} {q : Point}
     (h : Aim (L t) (L ((t:ℤ)-1)) q) : Clear (S t) (L t) q := by
   rintro ⟨d,o⟩
   rw [opp_mk,mk_swap] at o
   have b := speedS o
   simp only [L,Aim,branchDirs,diag_mk,Bool.and_eq_true,bne_iff_ne] at d h b
-  split_ifs at h <;> (try simp only [List.mem_cons,List.not_mem_nil,or_false,Prod.mk.injEq] at h) <;> first | omega | grind
+  split_ifs at h <;> first | omega | grind
 
 theorem line (t : ℕ) (ht : 2 ≤ t) : neighbors (S t) (L t) = {L ((t:ℤ)-1)} := by
   induction t, ht using Nat.le_induction with
@@ -168,7 +168,7 @@ theorem line (t : ℕ) (ht : 2 ≤ t) : neighbors (S t) (L t) = {L ((t:ℤ)-1)} 
     have dir : Aim (L t) (L ((t:ℤ)-1)) (L (t+1)) := by
       unfold Aim L branchDirs
       split_ifs <;> (try simp only [List.mem_cons,List.not_mem_nil,or_false,Prod.mk.injEq]) <;> omega
-    have shot : Shoot (S t) (L t) (L (t+1)) := ⟨⟨_,ih,dir⟩,clearL ht dir⟩
+    have shot : Shoot (S t) (L t) (L (t+1)) := ⟨⟨_,ih,dir⟩,clearL dir⟩
     ext q
     simp only [Nat.cast_add,Nat.cast_one,add_sub_cancel_right,Finset.mem_singleton]
     refine ⟨forced (by omega),?_⟩
@@ -254,7 +254,7 @@ theorem revMap (m t) : Maps (G 0 t) (Rev m) := by
     exact a
 
 @[simp] theorem to_flip (m p) : T m (Flip m p) = Rev m (T m p) := by
-  cases m <;> simp [T,Flip,Rev,J,K,sy,dx,Prod.ext_iff] <;> omega
+  cases m <;> simp [T,Flip,Rev,J,K,sy,dx,Prod.ext_iff]; omega
 @[simp] theorem tu (m p) : T m (U m p) = p := by simp [T,U]
 @[simp] theorem ut (m p) : U m (T m p) = p := by simp [T,U]
 theorem tinj (m) : Function.Injective (T m) := Function.LeftInverse.injective (ut m)
@@ -262,8 +262,6 @@ theorem deepRegion {m p} (h : Deep m p) : Region m p := by
   cases m <;> simp [Deep,Region] at * <;> omega
 theorem deepFlip {m p} (h : Deep m p) : Deep m (Flip m p) := by
   cases m <;> simp [Deep,A,B,Flip,J,K] at * <;> omega
-theorem nearFlip {m p q} (h : Near p q) : Near (Flip m p) (Flip m q) := by
-  cases m <;> simp [Near,Flip,J,K] at * <;> omega
 
 theorem clipS {m p q t} (hp : Deep m p) (e : mkEdge p q ∈ S t) :
     if m then 3 ≤ A q else A q ≤ 4 := by

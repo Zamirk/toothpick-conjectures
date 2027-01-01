@@ -13,6 +13,8 @@ Use a shell in the root of a local copy. No problem account or submission servic
 
 ## Lean verification
 
+The [cleanup record](cleanup.txt) covers the current source files. The earlier records below document the original version before the small refactor. The statements of both conjectures and the growth models are unchanged.
+
 Choose at most one theorem flag. Combine it with `--offline` to reuse installed dependencies or `--sources` to inspect the selection without compiling. For example, `./verify --formula --sources` checks the full source manifest and reports 20 selected modules and 14 required axiom reports. The power proof selects 22 modules and 7 reports. The two proofs share nine modules.
 
 The [wrapper](../verify) uses the [Lean pin](../lean-toolchain) and [Mathlib release](../lakefile.toml). It skips the full Mathlib cache download at update time and asks for the imports of these proofs and their dependencies. Allow several GB of space for a new Lean and Mathlib installation. Shell modules account for most of the build time. By default the script runs one job at a time. On a machine with ample memory, set `JOBS=2` to allow two independent modules to run together.

@@ -6,7 +6,7 @@
 
 **Yes.** One round earlier, exactly 16 tips can grow. Each adds two distinct edges. A second proof counts the new edges at **every round from 3 onward** using two smaller patterns.
 
-[Illustrated note · PDF](Toothpick-conjectures.pdf) · [Proof walkthrough](#walk-through-the-proof) · [Growth explorer](#try-the-explorer) · [Both theorems](Proofs/Both.lean) · [Lean audit](verification/lean.txt) · [Earlier work](ATTRIBUTION.md)
+[Illustrated note · PDF](Toothpick-conjectures.pdf) · [Proof walkthrough](#walk-through-the-proof) · [Growth explorer](#try-the-explorer) · [Both theorems](Proofs/Both.lean) · [Lean audit](verification/cleanup.txt) · [Earlier work](ATTRIBUTION.md)
 
 ![The 16 tips from rounds 9, 17 and 33 produce 32 new edges in rounds 10, 18 and 34, respectively.](figures/powers.svg)
 
@@ -114,7 +114,7 @@ From the repository root with Bash, Git, Python 3.10+ and [elan](https://github.
 ./verify --formula   # Question 2 · all rounds from 3 · 20 modules
 ```
 
-Each command downloads the pinned dependencies, builds the selected modules from source, replays each with Lean’s kernel and checks the reported axioms. The [local build and replay](verification/lean.txt) passed with Lean 4.33.1 and preinstalled Mathlib v4.33.1. The [joint theorem](Proofs/Both.lean) quantifies over all admissible indices. It uses only propositional extensionality, classical choice and quotient soundness.
+Each command downloads the pinned dependencies, builds the selected modules from source, replays each with Lean’s kernel and checks the reported axioms. The [local replay](verification/cleanup.txt) used Lean 4.33.1 and Mathlib v4.33.1. The [reproduction guide](verification/README.md) also preserves the original build records. The [joint theorem](Proofs/Both.lean) quantifies over all admissible indices. It uses only propositional extensionality, classical choice and quotient soundness.
 
 For quick checks with Python and Node.js 20+, run `./test`. It checks the source manifest, numerical examples, triangle rules, simulator, walkthrough and figures. It does not compile Lean.
 

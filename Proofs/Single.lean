@@ -52,198 +52,62 @@ theorem valid (t : ℕ) :
         · exact raw_unit ih.2.2 (added_raw h)
 
 namespace NoRot
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 5000000 in
-theorem free_origin :
-    let rot (p : Point) : Point := (-p.2, p.1)
-    let turn (e : Edge) : Edge := mkEdge (rot e.1) (rot e.2)
-    let Closed (_S : Finset Edge) : Prop := True
-    let Canonical (e : Edge) : Prop := mkEdge e.1 e.2 = e
-    let UnitEdge (e : Edge) : Prop :=
-      -1 ≤ e.1.1-e.2.1 ∧ e.1.1-e.2.1 ≤ 1 ∧
-      -1 ≤ e.1.2-e.2.2 ∧ e.1.2-e.2.2 ≤ 1 ∧ e.1 ≠ e.2
-    let Invariants (S : Finset Edge) : Prop :=
-      Closed S ∧ (∀ e ∈ S, Canonical e) ∧ (∀ e ∈ S, UnitEdge e)
-    let color (v : Point) : ℤ := (v.1 + v.2) % 2
-    let Proposes (S : Finset Edge) (v : Point) (e : Edge) : Prop :=
-      (neighbors S v).card = 1 ∧ ∃ u ∈ neighbors S v,
-        ∃ b ∈ branchDirs (v.1-u.1,v.2-u.2), mkEdge v (v.1+b.1,v.2+b.2) = e
-    let AllFreeFresh (S old : Finset Edge) : Prop :=
-      ∀ v e, Proposes S v e → e ∈ freeCandidates S → v ∉ vertices old
-    let Profile (S old : Finset Edge) (diag : Bool) (c : ℤ) : Prop :=
-      ∀ v, v ∉ vertices old → ∀ u ∈ neighbors S v,
-        isDiag (mkEdge v u) = diag ∧ color v = c
-    let nextColor (diag : Bool) (c : ℤ) := if diag then (c+1)%2 else c
-    ∀ {S old : Finset Edge} {v : Point} {e : Edge} {t : Bool} {c : ℤ}
-        (_inv : Invariants S) (_age : AllFreeFresh S old) (_prof : Profile S old t c)
-        (_prop : Proposes S v e) (_he : e ∈ freeCandidates S), ∃ z, mkEdge v z = e ∧ v ∈ vertices S ∧ isDiag e = !t ∧
-          color v = c ∧ color z = nextColor t c := by
-  intro rot turn Closed Canonical UnitEdge Invariants color Proposes AllFreeFresh Profile nextColor
-  have neighbor_mk : ∀ {S : Finset Edge} (_canon : ∀ e ∈ S, Canonical e) (v u : Point), u ∈ neighbors S v ↔ mkEdge v u ∈ S := @AnalogPlus.neighbor_mk
-  have local_turn : ∀ {v u b : Point} (_hv : UnitEdge (mkEdge v u))
-      (_hb : b ∈ branchDirs (v.1-u.1,v.2-u.2)), isDiag (mkEdge v (v.1+b.1,v.2+b.2)) = !(isDiag (mkEdge v u)) ∧
-      color (v.1+b.1,v.2+b.2) = nextColor (isDiag (mkEdge v u)) (color v) := @AnalogPlus.local_turn
-  exact fun {S old : Finset Edge} {v : Point} {e : Edge} {t : Bool} {c : ℤ}
-      (inv : Invariants S) (age : AllFreeFresh S old) (prof : Profile S old t c)
-      (prop : Proposes S v e) (he : e ∈ freeCandidates S) => by
-    have fresh := age v e prop he
-    obtain ⟨_,u,hu,b,hb,rfl⟩ := prop
-    obtain ⟨ht,hc⟩ := prof v fresh u hu
-    have hu' := (neighbor_mk inv.2.1 v u).1 hu
-    have turn := local_turn (inv.2.2 _ hu') hb
-    rw [ht,hc] at turn
-    exact ⟨_,rfl,(vertex_iff _ _).2 ⟨u,hu⟩,turn.1,hc,turn.2⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 5000000 in
-theorem diag_source_color :
-    let rot (p : Point) : Point := (-p.2, p.1)
-    let turn (e : Edge) : Edge := mkEdge (rot e.1) (rot e.2)
-    let Closed (_S : Finset Edge) : Prop := True
-    let Canonical (e : Edge) : Prop := mkEdge e.1 e.2 = e
-    let UnitEdge (e : Edge) : Prop :=
-      -1 ≤ e.1.1-e.2.1 ∧ e.1.1-e.2.1 ≤ 1 ∧
-      -1 ≤ e.1.2-e.2.2 ∧ e.1.2-e.2.2 ≤ 1 ∧ e.1 ≠ e.2
-    let Invariants (S : Finset Edge) : Prop :=
-      Closed S ∧ (∀ e ∈ S, Canonical e) ∧ (∀ e ∈ S, UnitEdge e)
-    let color (v : Point) : ℤ := (v.1 + v.2) % 2
-    let Proposes (S : Finset Edge) (v : Point) (e : Edge) : Prop :=
-      (neighbors S v).card = 1 ∧ ∃ u ∈ neighbors S v,
-        ∃ b ∈ branchDirs (v.1-u.1,v.2-u.2), mkEdge v (v.1+b.1,v.2+b.2) = e
-    let AllFreeFresh (S old : Finset Edge) : Prop :=
-      ∀ v e, Proposes S v e → e ∈ freeCandidates S → v ∉ vertices old
-    let Profile (S old : Finset Edge) (diag : Bool) (c : ℤ) : Prop :=
-      ∀ v, v ∉ vertices old → ∀ u ∈ neighbors S v,
-        isDiag (mkEdge v u) = diag ∧ color v = c
-    ∀ {S old : Finset Edge} {e : Edge} {t : Bool} {c : ℤ}
-        (_inv : Invariants S) (_age : AllFreeFresh S old) (_prof : Profile S old t c)
-        (_he : e ∈ freeCandidates S) (_hd : isDiag e = true), color e.1 = c := by
-  intro rot turn Closed Canonical UnitEdge Invariants color Proposes AllFreeFresh Profile
-  let nextColor (diag : Bool) (c : ℤ) := if diag then (c+1)%2 else c
-  have exists_proposes : ∀ {S e} (_h : e ∈ rawCandidates S), ∃ v, Proposes S v e := @AnalogPlus.exists_proposes
-  have free_origin : ∀ {S old : Finset Edge} {v : Point} {e : Edge} {t : Bool} {c : ℤ}
-      (_inv : Invariants S) (_age : AllFreeFresh S old) (_prof : Profile S old t c)
-      (_prop : Proposes S v e) (_he : e ∈ freeCandidates S), ∃ z, mkEdge v z = e ∧ v ∈ vertices S ∧ isDiag e = !t ∧
-        color v = c ∧ color z = nextColor t c := @Single.NoRot.free_origin
-  exact fun {S old : Finset Edge} {e : Edge} {t : Bool} {c : ℤ}
-      (inv : Invariants S) (age : AllFreeFresh S old) (prof : Profile S old t c)
-      (he : e ∈ freeCandidates S) (hd : isDiag e = true) => by
-    obtain ⟨v,hv⟩ := exists_proposes (Finset.mem_filter.mp he).1
-    obtain ⟨z,rfl,_,ht,hv,hz⟩ := free_origin inv age prof hv he
-    cases t <;> simp_all [nextColor]
-    rcases mk_cases v z with h|h <;> simp_all
+-- Keep only the two grid conditions. The rotation assumption in the
+-- plus-sign argument does not hold for the single diagonal.
+private abbrev Grid (s : Finset Edge) : Prop :=
+  True ∧ (∀ e ∈ s, Canon e) ∧ (∀ e ∈ s, UnitE e)
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 5000000 in
-theorem opposite_changes_color :
-    let UnitEdge (e : Edge) : Prop :=
-      -1 ≤ e.1.1-e.2.1 ∧ e.1.1-e.2.1 ≤ 1 ∧
-      -1 ≤ e.1.2-e.2.2 ∧ e.1.2-e.2.2 ≤ 1 ∧ e.1 ≠ e.2
-    let color (v : Point) : ℤ := (v.1 + v.2) % 2
-    ∀ {e : Edge} (_unit : UnitEdge e) (_diag : isDiag e = true), color (oppDiag e).1 ≠ color e.1 := by
-  intro UnitEdge color
-  exact fun {e : Edge} (unit : UnitEdge e) (diag : isDiag e = true) => by
-    simp only [isDiag,Bool.and_eq_true,bne_iff_ne] at diag
-    unfold UnitEdge at unit
-    unfold oppDiag
-    rcases mk_cases (e.1.1,e.2.2) (e.2.1,e.1.2) with h|h <;>
-      rw [h] <;> dsimp [color] <;> omega
+private def color (v : Point) : ℤ := (v.1 + v.2) % 2
+private def nextColor (diag : Bool) (c : ℤ) := if diag then (c+1)%2 else c
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 5000000 in
-theorem opposite_is_diagonal :
-    ∀ {e : Edge} (_diag : isDiag e = true), isDiag (oppDiag e) = true := by
-  exact fun {e : Edge} (diag : isDiag e = true) => by
-    rw [oppDiag,diag_mk]
-    simp only [isDiag,Bool.and_eq_true,bne_iff_ne] at diag ⊢
-    exact ⟨diag.1,diag.2.symm⟩
+variable {s old : Finset Edge} {v : Point} {e : Edge} {t : Bool} {c : ℤ}
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 5000000 in
-theorem free_eq_added :
-    let rot (p : Point) : Point := (-p.2, p.1)
-    let turn (e : Edge) : Edge := mkEdge (rot e.1) (rot e.2)
-    let Closed (_S : Finset Edge) : Prop := True
-    let Canonical (e : Edge) : Prop := mkEdge e.1 e.2 = e
-    let UnitEdge (e : Edge) : Prop :=
-      -1 ≤ e.1.1-e.2.1 ∧ e.1.1-e.2.1 ≤ 1 ∧
-      -1 ≤ e.1.2-e.2.2 ∧ e.1.2-e.2.2 ≤ 1 ∧ e.1 ≠ e.2
-    let Invariants (S : Finset Edge) : Prop :=
-      Closed S ∧ (∀ e ∈ S, Canonical e) ∧ (∀ e ∈ S, UnitEdge e)
-    let color (v : Point) : ℤ := (v.1 + v.2) % 2
-    let Proposes (S : Finset Edge) (v : Point) (e : Edge) : Prop :=
-      (neighbors S v).card = 1 ∧ ∃ u ∈ neighbors S v,
-        ∃ b ∈ branchDirs (v.1-u.1,v.2-u.2), mkEdge v (v.1+b.1,v.2+b.2) = e
-    let AllFreeFresh (S old : Finset Edge) : Prop :=
-      ∀ v e, Proposes S v e → e ∈ freeCandidates S → v ∉ vertices old
-    let Profile (S old : Finset Edge) (diag : Bool) (c : ℤ) : Prop :=
-      ∀ v, v ∉ vertices old → ∀ u ∈ neighbors S v,
-        isDiag (mkEdge v u) = diag ∧ color v = c
-    ∀ {S old : Finset Edge} {t : Bool} {c : ℤ}
-        (_inv : Invariants S) (_age : AllFreeFresh S old) (_prof : Profile S old t c), addedEdges S = freeCandidates S := by
-  intro rot turn Closed Canonical UnitEdge Invariants color Proposes AllFreeFresh Profile
-  have raw_unit : ∀ {S : Finset Edge} (_hs : ∀ e ∈ S, UnitEdge e) {e : Edge}
-      (_h : e ∈ rawCandidates S), UnitEdge e := @AnalogPlus.raw_unit
-  have diag_source_color : ∀ {S old : Finset Edge} {e : Edge} {t : Bool} {c : ℤ}
-      (_inv : Invariants S) (_age : AllFreeFresh S old) (_prof : Profile S old t c)
-      (_he : e ∈ freeCandidates S) (_hd : isDiag e = true), color e.1 = c := @Single.NoRot.diag_source_color
-  have opposite_changes_color : ∀ {e : Edge} (_unit : UnitEdge e) (_diag : isDiag e = true), color (oppDiag e).1 ≠ color e.1 := @AnalogPlus.opposite_changes_color
-  exact fun {S old : Finset Edge} {t : Bool} {c : ℤ}
-      (inv : Invariants S) (age : AllFreeFresh S old) (prof : Profile S old t c) => by
-    ext e
-    constructor
-    · exact fun h => (Finset.mem_filter.mp h).1
-    intro he
-    refine Finset.mem_filter.mpr ⟨he,?_⟩
-    rintro ⟨hd,hcross⟩
-    have hu := raw_unit inv.2.2 (Finset.mem_filter.mp he).1
-    have hc := diag_source_color inv age prof he hd
-    have hc' := diag_source_color inv age prof hcross (opposite_is_diagonal hd)
-    exact opposite_changes_color hu hd (hc'.trans hc.symm)
+private theorem free_origin (inv : Grid s) (age : Age s old) (prof : Prof s old t c)
+    (prop : PropAt s v e) (he : e ∈ freeCandidates s) :
+    ∃ z, mkEdge v z = e ∧ v ∈ vertices s ∧ isDiag e = !t ∧
+      color v = c ∧ color z = nextColor t c := by
+  have fresh := age v e prop he
+  obtain ⟨_,u,hu,b,hb,rfl⟩ := prop
+  obtain ⟨ht,hc⟩ := prof v fresh u hu
+  have hu' := (neighbor_mk inv.2.1 v u).1 hu
+  have turn := local_turn (inv.2.2 _ hu') hb
+  simp only [ht,hc] at turn
+  exact ⟨_,rfl,(vertex_iff _ _).2 ⟨u,hu⟩,turn.1,hc,turn.2⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 5000000 in
-theorem next_profile :
-    let rot (p : Point) : Point := (-p.2, p.1)
-    let turn (e : Edge) : Edge := mkEdge (rot e.1) (rot e.2)
-    let Closed (_S : Finset Edge) : Prop := True
-    let Canonical (e : Edge) : Prop := mkEdge e.1 e.2 = e
-    let UnitEdge (e : Edge) : Prop :=
-      -1 ≤ e.1.1-e.2.1 ∧ e.1.1-e.2.1 ≤ 1 ∧
-      -1 ≤ e.1.2-e.2.2 ∧ e.1.2-e.2.2 ≤ 1 ∧ e.1 ≠ e.2
-    let Invariants (S : Finset Edge) : Prop :=
-      Closed S ∧ (∀ e ∈ S, Canonical e) ∧ (∀ e ∈ S, UnitEdge e)
-    let color (v : Point) : ℤ := (v.1 + v.2) % 2
-    let Proposes (S : Finset Edge) (v : Point) (e : Edge) : Prop :=
-      (neighbors S v).card = 1 ∧ ∃ u ∈ neighbors S v,
-        ∃ b ∈ branchDirs (v.1-u.1,v.2-u.2), mkEdge v (v.1+b.1,v.2+b.2) = e
-    let AllFreeFresh (S old : Finset Edge) : Prop :=
-      ∀ v e, Proposes S v e → e ∈ freeCandidates S → v ∉ vertices old
-    let Profile (S old : Finset Edge) (diag : Bool) (c : ℤ) : Prop :=
-      ∀ v, v ∉ vertices old → ∀ u ∈ neighbors S v,
-        isDiag (mkEdge v u) = diag ∧ color v = c
-    let nextColor (diag : Bool) (c : ℤ) := if diag then (c+1)%2 else c
-    ∀ {S old : Finset Edge} {t : Bool} {c : ℤ}
-        (_inv : Invariants S) (_age : AllFreeFresh S old) (_prof : Profile S old t c), Profile (step S) S (!t) (nextColor t c) := by
-  intro rot turn Closed Canonical UnitEdge Invariants color Proposes AllFreeFresh Profile nextColor
-  have exists_proposes : ∀ {S e} (_h : e ∈ rawCandidates S), ∃ v, Proposes S v e := @AnalogPlus.exists_proposes
-  have free_origin : ∀ {S old : Finset Edge} {v : Point} {e : Edge} {t : Bool} {c : ℤ}
-      (_inv : Invariants S) (_age : AllFreeFresh S old) (_prof : Profile S old t c)
-      (_prop : Proposes S v e) (_he : e ∈ freeCandidates S), ∃ z, mkEdge v z = e ∧ v ∈ vertices S ∧ isDiag e = !t ∧
-        color v = c ∧ color z = nextColor t c := @Single.NoRot.free_origin
-  exact fun {S old : Finset Edge} {t : Bool} {c : ℤ}
-      (inv : Invariants S) (age : AllFreeFresh S old) (prof : Profile S old t c) => by
-    intro p hp q hq
-    obtain ⟨e,he,hpq⟩ := (neighbor_iff _ _ _).1 hq
-    rcases Finset.mem_union.mp he with he|he
-    · exact False.elim (hp ((vertex_iff _ _).2 ⟨q,(neighbor_iff _ _ _).2 ⟨e,he,hpq⟩⟩))
-    have hfree := (Finset.mem_filter.mp he).1
-    obtain ⟨v,hv⟩ := exists_proposes (added_raw he)
-    obtain ⟨z,rfl,hv,ht,_,hz⟩ := free_origin inv age prof hv hfree
-    rcases mk_cases v z with hh|hh <;> rw [hh] at hpq <;>
-      rcases hpq with ⟨rfl,rfl⟩|⟨rfl,rfl⟩ <;> first
-      | exact False.elim (hp hv)
-      | exact ⟨(congrArg isDiag (mk_swap _ _)).trans ht,hz⟩
+private theorem diag_source_color (inv : Grid s) (age : Age s old) (prof : Prof s old t c)
+    (he : e ∈ freeCandidates s) (hd : isDiag e = true) : color e.1 = c := by
+  obtain ⟨v,hv⟩ := exists_proposes (Finset.mem_filter.mp he).1
+  obtain ⟨z,rfl,_,ht,hv,hz⟩ := NoRot.free_origin inv age prof hv he
+  cases t <;> simp_all [nextColor]
+  rcases mk_cases v z with h|h <;> simp_all
+
+theorem free_eq_added (inv : Grid s) (age : Age s old) (prof : Prof s old t c) :
+    addedEdges s = freeCandidates s := by
+  ext e
+  constructor
+  · exact fun h => (Finset.mem_filter.mp h).1
+  intro he
+  refine Finset.mem_filter.mpr ⟨he,?_⟩
+  rintro ⟨hd,hcross⟩
+  have hu := raw_unit inv.2.2 (Finset.mem_filter.mp he).1
+  have hc := NoRot.diag_source_color inv age prof he hd
+  have hc' := NoRot.diag_source_color inv age prof hcross (opposite_is_diagonal hd)
+  exact opposite_changes_color hu hd (hc'.trans hc.symm)
+
+theorem next_profile (inv : Grid s) (age : Age s old) (prof : Prof s old t c) :
+    Prof (step s) s (!t) (nextColor t c) := by
+  intro p hp q hq
+  obtain ⟨e,he,hpq⟩ := (neighbor_iff _ _ _).1 hq
+  rcases Finset.mem_union.mp he with he|he
+  · exact False.elim (hp ((vertex_iff _ _).2 ⟨q,(neighbor_iff _ _ _).2 ⟨e,he,hpq⟩⟩))
+  have hfree := (Finset.mem_filter.mp he).1
+  obtain ⟨v,hv⟩ := exists_proposes (added_raw he)
+  obtain ⟨z,rfl,hv,ht,_,hz⟩ := NoRot.free_origin inv age prof hv hfree
+  rcases mk_cases v z with hh|hh <;> rw [hh] at hpq <;>
+    rcases hpq with ⟨rfl,rfl⟩|⟨rfl,rfl⟩ <;> first
+    | exact False.elim (hp hv)
+    | exact ⟨(congrArg isDiag (mk_swap _ _)).trans ht,hz⟩
 
 end NoRot
 

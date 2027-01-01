@@ -1,0 +1,81 @@
+Lean verification of both toothpick results
+
+Lean (version 4.33.1, arm64-apple-darwin24.6.0, commit 819816b2e0a3bf405af45ae5c7af2491d8f5bee6, Release)
+Mathlib v4.33.1
+Baseline commit 07d7a183ddff1cf3fdc81e7808c08a5335bdff78
+SHA-256 of Proofs/SHA256SUMS  f9f7122e6a02d762c5311528d9c3a0a2152d240bf1ea16d8dee47357e0a5ac9c
+
+The 34 proof files now have 57,243 lines. The three
+auxiliary Lean checks are separate. The growth models, final theorem
+statements and complete imported boundary proof are unchanged.
+
+Each module below was compiled with lean -j1 -DElab.async=false and
+replayed with leanchecker -v and the explicit module name. This audit
+reuses 12 modules from a verified build of the power proof. Their sources
+and all their local dependencies match the baseline byte for byte.
+All 22 remaining modules were rebuilt and replayed from the current
+sources, including the two final theorems and their conjunction.
+
+Run ./verify to rebuild the whole project from scratch.
+Run ./test for finite checks and the source manifest.
+
+Identical modules reused from the power proof
+Base
+Common
+Shell
+Shell11
+Shell12
+Shell13
+Shell2
+Shell3
+Shell4
+ShellGoal
+ShellR
+ShellRR
+
+Rebuilt modules in order of replay (compiler warnings)
+Plus (0)
+PlusTwo (0)
+Single (0)
+Walls (0)
+WedRules (0)
+WedRegion (0)
+Holes (0)
+Transfer (0)
+Count (0)
+Actual (0)
+Dyadic (0)
+A194271 (0)
+Pieces (0)
+ChartCounts (0)
+Reciprocal (0)
+Wedges (0)
+WedFresh (0)
+Regions (0)
+Partition (0)
+Seams (0)
+Identity (0)
+Both (0)
+
+Axiom reports from the rebuilt conjunction and its dependencies
+
+'Mosaic.A194271_formula' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Mosaic.assembly' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Mosaic.corrected' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Mosaic.downCard' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Mosaic.eastCard' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Mosaic.narrowCount' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Mosaic.northCard' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Mosaic.partition' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Mosaic.reciprocal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Mosaic.wedgeFresh' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Mosaic.wedgeNoCross' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Mosaic.wideCount' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Shell.checked' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Single.classify' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Single.count' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Toothpicks.A194271' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Toothpicks.both' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Toothpicks.dyadic' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Toothpicks.exposed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Toothpicks.same_count' depends on axioms: [propext, Classical.choice, Quot.sound]

@@ -80,7 +80,7 @@ theorem safeL {m t x q} (ht : 2 ≤ t) (hx : 1 ≤ x)
   have b : Arm (G 0 (tick m t)) (T m (L x)) (T m q) := ⟨_,n,by simpa [Aim,T] using d⟩
   constructor
   · obtain ⟨rfl,rfl⟩ := (whenL ht hx _).mp hn
-    exact clearL ht d
+    exact clearL d
   · rw [transLine] at b ⊢
     exact wallClear (by omega) (tick_pos _ ht) (by cases m <;> simp [dx] <;> omega)
       (.inr (.inl rfl)) b
@@ -165,7 +165,7 @@ theorem transfer {m t p u} (ht : 3 ≤ t) (hp : Deep m p) :
       obtain ⟨v,rfl⟩ := Function.RightInverse.surjective (tu m) q
       exact ⟨v,(nbr (matchesAll m (t-1) (by omega)) hp v).mpr hq⟩
   unfold New Fresh
-  rw [old,deepOne (matchesAll m t (by omega)) hp,show tick m t - 1 = tick m (t-1) by cases m <;> simp [tick] <;> omega]
+  rw [old,deepOne (matchesAll m t (by omega)) hp,show tick m t - 1 = tick m (t-1) by cases m <;> simp [tick]; omega]
 end Single
 open OMA.S_oeis_a194435 hiding structureAt initialCross
 open TwoClocks AnalogPlus
