@@ -73,8 +73,11 @@ theorem mk_cases :
   exact fun (p q : Point) => by
     unfold mkEdge
     split <;> simp
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 5000000 in
+
+section FrontierLemmas
+set_option maxRecDepth 12000
+set_option maxHeartbeats 5000000
+
 theorem mk_swap :
     ∀ (p q : Point), mkEdge q p = mkEdge p q := by
   exact fun (p q : Point) => by
@@ -82,8 +85,6 @@ theorem mk_swap :
     rcases q with ⟨c,d⟩
     simp only [mkEdge, ptLe, Bool.or_eq_true, decide_eq_true_eq, Bool.and_eq_true, beq_iff_eq]
     split <;> split <;> simp_all [Prod.ext_iff] <;> omega
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 5000000 in
 theorem canon_mk :
     let Canonical (e : Edge) : Prop := mkEdge e.1 e.2 = e
     ∀ (p q : Point), Canonical (mkEdge p q) := by
@@ -94,8 +95,6 @@ theorem canon_mk :
     · unfold Canonical
       rw [h]
       exact (mk_swap p q).trans h
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 5000000 in
 theorem turn_mk :
     let rot (p : Point) : Point := (-p.2, p.1)
     let turn (e : Edge) : Edge := mkEdge (rot e.1) (rot e.2)
@@ -105,8 +104,6 @@ theorem turn_mk :
     rcases mk_cases p q with h|h
     · simp [turn,h]
     · simp [turn,h,mk_swap]
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 5000000 in
 theorem turn_four :
     let rot (p : Point) : Point := (-p.2, p.1)
     let turn (e : Edge) : Edge := mkEdge (rot e.1) (rot e.2)
@@ -123,8 +120,6 @@ theorem turn_four :
     have fourth := turn_mk (rot (rot (rot x))) (rot (rot (rot y)))
     exact (congrArg (fun z => turn (turn (turn z))) first).trans
       (second.trans (third.trans (fourth.trans (by simpa only [x,y,rot,neg_neg] using he))))
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 5000000 in
 theorem mem_turn :
     let rot (p : Point) : Point := (-p.2, p.1)
     let turn (e : Edge) : Edge := mkEdge (rot e.1) (rot e.2)
@@ -136,15 +131,11 @@ theorem mem_turn :
   exact fun {S : Finset Edge} (h : Closed S) (e : Edge) (he : Canonical e) => by
     refine ⟨fun ht => ?_, h e⟩
     simpa only [turn_four e he] using h _ (h _ (h _ ht))
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 5000000 in
 theorem diag_mk :
     ∀ (p q : Point), isDiag (mkEdge p q) = (p.1 != q.1 && p.2 != q.2) := by
   exact fun (p q : Point) => by
     rcases mk_cases p q with h|h <;> rw [h] <;> simp only [isDiag]
     congr 1 <;> exact bne_comm
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 5000000 in
 theorem diag_turn :
     let rot (p : Point) : Point := (-p.2, p.1)
     let turn (e : Edge) : Edge := mkEdge (rot e.1) (rot e.2)
@@ -155,16 +146,12 @@ theorem diag_turn :
     rw [diag_mk]
     apply Bool.eq_iff_iff.mpr
     simp [rot,isDiag,and_comm]
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 5000000 in
 theorem opp_mk :
     ∀ (p q : Point), oppDiag (mkEdge p q) = mkEdge (p.1,q.2) (q.1,p.2) := by
   exact fun (p q : Point) => by
     rcases mk_cases p q with h|h
     · simp [oppDiag,h]
     · simpa [oppDiag,h] using mk_swap (p.1,q.2) (q.1,p.2)
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 5000000 in
 theorem opp_turn :
     let rot (p : Point) : Point := (-p.2, p.1)
     let turn (e : Edge) : Edge := mkEdge (rot e.1) (rot e.2)
@@ -175,8 +162,6 @@ theorem opp_turn :
     change turn (mkEdge _ _) = oppDiag (mkEdge (rot e.1) (rot e.2))
     rw [turn_mk,opp_mk]
     exact mk_swap _ _
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 5000000 in
 theorem neighbor_iff :
     ∀ (S : Finset Edge) (v u : Point), u ∈ neighbors S v ↔ ∃ e ∈ S,
           (e.1 = v ∧ e.2 = u) ∨ (e.1 = u ∧ e.2 = v) := by
@@ -189,8 +174,6 @@ theorem neighbor_iff :
     · rintro ⟨e,he,h|h⟩
       · exact ⟨e,⟨he,Or.inl h.1⟩,by simp [h.1,h.2]⟩
       · exact ⟨e,⟨he,Or.inr h.2⟩,by grind⟩
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 5000000 in
 theorem neighbor_mk :
     let Canonical (e : Edge) : Prop := mkEdge e.1 e.2 = e
     ∀ {S : Finset Edge} (_canon : ∀ e ∈ S, Canonical e) (v u : Point), u ∈ neighbors S v ↔ mkEdge v u ∈ S := by
@@ -206,8 +189,6 @@ theorem neighbor_mk :
     · intro h
       refine ⟨_,h,?_⟩
       rcases mk_cases v u with hh|hh <;> simp [hh]
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 5000000 in
 theorem rot_inj :
     let rot (p : Point) : Point := (-p.2, p.1)
     Function.Injective rot := by
@@ -215,8 +196,6 @@ theorem rot_inj :
   exact by
     rintro ⟨x,y⟩ ⟨a,b⟩ h
     simpa [rot, Prod.ext_iff, and_comm] using h
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 5000000 in
 theorem neighbors_turn :
     let rot (p : Point) : Point := (-p.2, p.1)
     let turn (e : Edge) : Edge := mkEdge (rot e.1) (rot e.2)
@@ -241,15 +220,11 @@ theorem neighbors_turn :
     · rintro hm
       obtain ⟨z,hz,h⟩ := Finset.mem_image.mp hm
       rwa [←rot_inj h]
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 5000000 in
 theorem vertex_iff :
     ∀ (S : Finset Edge) (v : Point), v ∈ vertices S ↔ ∃ u, u ∈ neighbors S v := by
   exact fun (S : Finset Edge) (v : Point) => by
     simp only [vertices, Finset.mem_biUnion, Finset.mem_insert,Finset.mem_singleton,neighbor_iff]
     grind
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 5000000 in
 theorem dirs_turn :
     let rot (p : Point) : Point := (-p.2, p.1)
     ∀ (d b : Point) (_hd : d ≠ (0,0)) (_hb : b ∈ branchDirs d), rot b ∈ branchDirs (rot d) := by
@@ -258,8 +233,6 @@ theorem dirs_turn :
     obtain ⟨x,y⟩ := d
     by_cases hx : x = 0 <;> by_cases hy : y = 0 <;>
       simp_all [rot,branchDirs,Prod.ext_iff] <;> grind
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 5000000 in
 theorem raw_witness :
     ∀ (S : Finset Edge) (e : Edge), e ∈ rawCandidates S ↔
         ∃ v ∈ vertices S, (neighbors S v).card = 1 ∧ ∃ u ∈ neighbors S v,
@@ -273,8 +246,6 @@ theorem raw_witness :
       · simp at hh
     · rintro ⟨v,hv,hd,hh⟩
       exact ⟨v,hv,by simpa only [hd,if_true,Finset.mem_biUnion,Finset.mem_image,List.mem_toFinset] using hh⟩
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 5000000 in
 theorem raw_closed :
     let rot (p : Point) : Point := (-p.2, p.1)
     let turn (e : Edge) : Edge := mkEdge (rot e.1) (rot e.2)
@@ -310,8 +281,6 @@ theorem raw_closed :
     · convert hh using 2; simp [rot]; omega
     · rw [turn_mk]
       simp [rot,add_comm]
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 5000000 in
 theorem raw_canon :
     let Canonical (e : Edge) : Prop := mkEdge e.1 e.2 = e
     ∀ {S : Finset Edge} {e : Edge} (_h : e ∈ rawCandidates S), Canonical e := by
@@ -320,8 +289,6 @@ theorem raw_canon :
   exact fun {S : Finset Edge} {e : Edge} (h : e ∈ rawCandidates S) => by
     obtain ⟨_,_,_,_,_,_,_,rfl⟩ := (raw_witness _ _).1 h
     exact canon_mk _ _
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 5000000 in
 theorem free_closed :
     let rot (p : Point) : Point := (-p.2, p.1)
     let turn (e : Edge) : Edge := mkEdge (rot e.1) (rot e.2)
@@ -341,8 +308,6 @@ theorem free_closed :
     · exact fun h => hn ((mem_turn hc _ (raw_canon he)).1 h)
     · rw [diag_turn,←opp_turn,mem_turn hc (oppDiag e) (canon_mk _ _)]
       exact hx
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 5000000 in
 theorem added_closed :
     let rot (p : Point) : Point := (-p.2, p.1)
     let turn (e : Edge) : Edge := mkEdge (rot e.1) (rot e.2)
@@ -360,8 +325,6 @@ theorem added_closed :
     refine Finset.mem_filter.mpr ⟨hf _ he,?_⟩
     rw [diag_turn,←opp_turn,mem_turn hf (oppDiag e) (canon_mk _ _)]
     exact hx
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 5000000 in
 theorem raw_unit :
     let UnitEdge (e : Edge) : Prop :=
       -1 ≤ e.1.1-e.2.1 ∧ e.1.1-e.2.1 ≤ 1 ∧
@@ -382,13 +345,9 @@ theorem raw_unit :
         simp [branchDirs,hx,hy] at hb <;> rcases hb with rfl|rfl <;> dsimp <;> omega
     rcases mk_cases v (v.1+b.1,v.2+b.2) with hh|hh <;>
       rw [hh] <;> simp only [UnitEdge,ne_eq,Prod.ext_iff] <;> omega
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 5000000 in
 theorem added_raw :
     ∀ {S : Finset Edge} {e : Edge} (_h : e ∈ addedEdges S), e ∈ rawCandidates S := by
   exact fun {S : Finset Edge} {e : Edge} (h : e ∈ addedEdges S) => (Finset.mem_filter.mp (Finset.mem_filter.mp h).1).1
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 5000000 in
 theorem added_invariants :
     let rot (p : Point) : Point := (-p.2, p.1)
     let turn (e : Edge) : Edge := mkEdge (rot e.1) (rot e.2)
@@ -412,8 +371,6 @@ theorem added_invariants :
     obtain ⟨hc,hcan,hu⟩ := hs
     exact ⟨added_closed (free_closed hc (raw_closed hc hcan (fun e he => (hu e he).2.2.2.2))),
       fun _ he => raw_canon (added_raw he),fun _ he => raw_unit hu (added_raw he)⟩
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 5000000 in
 theorem structure_invariants :
     let rot (p : Point) : Point := (-p.2, p.1)
     let turn (e : Edge) : Edge := mkEdge (rot e.1) (rot e.2)
@@ -454,8 +411,6 @@ theorem structure_invariants :
           exact (Finset.mem_union.mp he).elim (hcan e) (hacan e)
         · intro e he
           exact (Finset.mem_union.mp he).elim (hu e) (hau e)
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 5000000 in
 theorem mirror_twice :
     let mirror : Bool → Point → Point := fun
       | true, p => (p.1,-p.2)
@@ -464,8 +419,6 @@ theorem mirror_twice :
   intro mirror
   exact fun (b : Bool) (p : Point) => by
     cases b <;> simp [mirror]
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 5000000 in
 theorem mirrored_mk :
     let mirror : Bool → Point → Point := fun
       | true, p => (p.1,-p.2)
@@ -477,8 +430,6 @@ theorem mirrored_mk :
     rcases mk_cases p q with h|h
     · simp [mirrored,h]
     · simp [mirrored,h,mk_swap]
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 5000000 in
 theorem mem_mirrored :
     let Canonical (e : Edge) : Prop := mkEdge e.1 e.2 = e
     let EdgeMapClosed (f : Point → Point) (S : Finset Edge) : Prop :=
@@ -498,8 +449,6 @@ theorem mem_mirrored :
     have hh := hc _ h
     change mirrored b (mkEdge (mirror b e.1) (mirror b e.2)) ∈ S at hh
     rwa [mirrored_mk,mirror_twice,mirror_twice,he] at hh
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 5000000 in
 theorem neighbors_mirror :
     let Canonical (e : Edge) : Prop := mkEdge e.1 e.2 = e
     let EdgeMapClosed (f : Point → Point) (S : Finset Edge) : Prop :=
@@ -530,8 +479,6 @@ theorem neighbors_mirror :
       have h' := congrArg (mirror b) hh
       rw [mirror_twice,mirror_twice] at h'
       rwa [←h']
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 5000000 in
 theorem dirs_mirror :
     let mirror : Bool → Point → Point := fun
       | true, p => (p.1,-p.2)
@@ -542,8 +489,6 @@ theorem dirs_mirror :
     obtain ⟨x,y⟩ := d
     cases t <;> by_cases hx : x = 0 <;> by_cases hy : y = 0 <;>
       simp_all [mirror,branchDirs] <;> grind
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 5000000 in
 theorem raw_mirror :
     let Canonical (e : Edge) : Prop := mkEdge e.1 e.2 = e
     let EdgeMapClosed (f : Point → Point) (S : Finset Edge) : Prop :=
@@ -576,8 +521,6 @@ theorem raw_mirror :
     · change _ = mirrored t _
       rw [mirrored_mk]
       cases t <;> simp [mirror,add_comm]
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 5000000 in
 theorem diag_mirrored :
     let mirror : Bool → Point → Point := fun
       | true, p => (p.1,-p.2)
@@ -590,8 +533,6 @@ theorem diag_mirrored :
     rw [diag_mk]
     apply Bool.eq_iff_iff.mpr
     cases b <;> simp [mirror,isDiag]
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 5000000 in
 theorem opp_mirrored :
     let mirror : Bool → Point → Point := fun
       | true, p => (p.1,-p.2)
@@ -604,8 +545,6 @@ theorem opp_mirrored :
     change mirrored b (mkEdge _ _) = oppDiag (mkEdge (mirror b e.1) (mirror b e.2))
     rw [mirrored_mk,opp_mk]
     cases b <;> rfl
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 5000000 in
 theorem added_mirror :
     let Canonical (e : Edge) : Prop := mkEdge e.1 e.2 = e
     let EdgeMapClosed (f : Point → Point) (S : Finset Edge) : Prop :=
@@ -640,8 +579,6 @@ theorem added_mirror :
     change mirrored b e ∈ addedEdges S
     refine Finset.mem_filter.mpr ⟨hf _ he,?_⟩
     rwa [diag_mirrored,←opp_mirrored,mem_mirrored hf (oppDiag e) (canon_mk _ _)]
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 5000000 in
 theorem stage_reflection :
     let EdgeMapClosed (f : Point → Point) (S : Finset Edge) : Prop :=
       ∀ e ∈ S, mkEdge (f e.1) (f e.2) ∈ S
@@ -678,15 +615,11 @@ theorem stage_reflection :
         rcases Finset.mem_union.mp he with he|he
         · exact Finset.mem_union_left _ (hc _ he)
         · exact Finset.mem_union_right _ (added_mirror hc can _ he)
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 5000000 in
 theorem in_mk_edge :
     ∀ {p q t u : Point} (_h : mkEdge p q = mkEdge t u), (p = t ∧ q = u) ∨ (p = u ∧ q = t) := by
   exact fun {p q t u : Point} (h : mkEdge p q = mkEdge t u) => by
     rcases mk_cases p q with hh|hh <;> rcases mk_cases t u with h'|h' <;>
       rw [hh,h'] at h <;> simp only [Prod.mk.injEq] at h <;> tauto
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 5000000 in
 theorem unit_neighbor :
     let UnitEdge (e : Edge) : Prop :=
       -1 ≤ e.1.1-e.2.1 ∧ e.1.1-e.2.1 ≤ 1 ∧
@@ -700,8 +633,6 @@ theorem unit_neighbor :
     have hh := h _ he
     unfold UnitEdge at hh
     rcases hp with ⟨rfl,rfl⟩|⟨rfl,rfl⟩ <;> omega
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 5000000 in
 theorem direction_bounds :
     ∀ {v u b : Point}
         (_lim : -1 ≤ v.1-u.1 ∧ v.1-u.1 ≤ 1 ∧ -1 ≤ v.2-u.2 ∧ v.2-u.2 ≤ 1)
@@ -711,8 +642,6 @@ theorem direction_bounds :
       (hb : b ∈ branchDirs (v.1-u.1,v.2-u.2)) => by
     by_cases hx : v.1-u.1=0 <;> by_cases hy : v.2-u.2=0 <;>
       simp [branchDirs,hx,hy] at hb <;> rcases hb with rfl|rfl <;> dsimp <;> omega
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 5000000 in
 theorem bound_next :
     let peak (n : ℕ) : ℤ := (n:ℤ)/2
     let FrontBound (n : ℕ) (p q : Point) : Prop :=
@@ -743,8 +672,6 @@ theorem bound_next :
       simp [branchDirs,dx,ny] at hb
       rcases hb with rfl|rfl <;> simp only at * <;>
         unfold peak at * <;> push_cast <;> split <;> omega
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 5000000 in
 theorem bounds_at :
     let peak (n : ℕ) : ℤ := (n:ℤ)/2
     let FrontBound (n : ℕ) (p q : Point) : Prop :=
@@ -802,8 +729,6 @@ theorem bounds_at :
           rcases mk_cases v z with hh|hh <;>
             change (mkEdge v z).1 = p ∧ (mkEdge v z).2 = q ∨ (mkEdge v z).1 = q ∧ (mkEdge v z).2 = p at hpair <;>
             rw [hh] at hpair <;> rcases hpair with ⟨rfl,rfl⟩|⟨rfl,rfl⟩ <;> first | exact hz | exact hvz
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 5000000 in
 theorem vertex_bound :
     let peak (n : ℕ) : ℤ := (n:ℤ)/2
     ∀ {p : Point} {n : ℕ} (_hp : p ∈ vertices (structureAt n)), p.1 ≤ n ∧ (p.1=n → p.2 ≤ peak n ∧ p.2%2=peak n%2) := by
@@ -818,8 +743,6 @@ theorem vertex_bound :
     obtain ⟨u,hu⟩ := (vertex_iff _ _).1 hp
     obtain ⟨hx,hf⟩ := bounds_at n p u hu
     exact ⟨hx,fun h => ⟨(hf h).1,(hf h).2.1⟩⟩
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 5000000 in
 theorem tip_neighbors :
     let peak (n : ℕ) : ℤ := (n:ℤ)/2
     let frontPoint (n : ℕ) : Point := (n,peak n)
@@ -852,8 +775,6 @@ theorem tip_neighbors :
       exact Prod.ext hh.2.2.1 (hh.2.2.2.2 rfl)
     · rintro rfl
       exact (neighbor_mk (structure_invariants n).2.1 _ _).2 hp
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 5000000 in
 theorem raw_from_tip :
     let peak (n : ℕ) : ℤ := (n:ℤ)/2
     let frontPoint (n : ℕ) : Point := (n,peak n)
@@ -869,8 +790,6 @@ theorem raw_from_tip :
     apply (raw_witness _ _).2
     refine ⟨_,(vertex_iff _ _).2 ⟨_,hn⟩,by simp [hq],_,hn,_,?_,rfl⟩
     simpa [frontPoint,frontPrev] using hb
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 5000000 in
 theorem edge_absent :
     ∀ {n : ℕ} {p q : Point} (_h : q ∉ vertices (structureAt n)), mkEdge p q ∉ structureAt n := by
   let rot (p : Point) : Point := (-p.2, p.1)
@@ -890,8 +809,6 @@ theorem edge_absent :
     apply (vertex_iff _ _).2
     refine ⟨p,(neighbor_mk (structure_invariants n).2.1 _ _).2 ?_⟩
     rwa [mk_swap]
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 5000000 in
 theorem raw_absent :
     ∀ {S : Finset Edge} {p q : Point} (_hp : p ∉ vertices S) (_hq : q ∉ vertices S), mkEdge p q ∉ rawCandidates S := by
   exact fun {S : Finset Edge} {p q : Point} (hp : p ∉ vertices S) (hq : q ∉ vertices S) => by
@@ -900,8 +817,6 @@ theorem raw_absent :
     rcases in_mk_edge eq with hh|hh
     · exact hp (hh.1 ▸ hv)
     · exact hq (hh.1 ▸ hv)
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 5000000 in
 theorem diagonal_tip :
     let peak (n : ℕ) : ℤ := (n:ℤ)/2
     let frontPoint (n : ℕ) : Point := (n,peak n)
@@ -940,8 +855,6 @@ theorem diagonal_tip :
     change oppDiag e ∈ freeCandidates (structureAt n) at ho
     rw [id] at ho
     exact raw_absent across (right _) (Finset.mem_filter.mp ho).1
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 5000000 in
 theorem axial_tip :
     let peak (n : ℕ) : ℤ := (n:ℤ)/2
     let frontPoint (n : ℕ) : Point := (n,peak n)
@@ -970,8 +883,6 @@ theorem axial_tip :
     have hf : e ∈ freeCandidates (structureAt n) := Finset.mem_filter.mpr ⟨hr,edge_absent noVertex,by simp [dn]⟩
     change e ∈ addedEdges (structureAt n)
     exact Finset.mem_filter.mpr ⟨hf,by simp [dn]⟩
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 5000000 in
 theorem peak_link :
     let peak (n : ℕ) : ℤ := (n:ℤ)/2
     let frontPoint (n : ℕ) : Point := (n,peak n)
@@ -1003,14 +914,10 @@ theorem peak_link :
         · have hh := axial_tip h0 (by omega) (1,0) (Or.inl rfl)
           convert hh using 2
           apply Prod.ext <;> simp [frontPoint,peak] <;> omega
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 5000000 in
 theorem structure_next :
     ∀ {n : ℕ} (_hn : 1 ≤ n), structureAt (n+1) = structureAt n ∪ addedEdges (structureAt n) := by
   exact fun {n : ℕ} (hn : 1 ≤ n) => by
     cases n <;> first | omega | rfl
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 5000000 in
 theorem power_step :
     ∀ (f : ℕ → ℤ → ZMod 2)
         (_step : ∀ t y, f (t+1) y = f t (y-1)+f t (y+1))
@@ -1028,8 +935,6 @@ theorem power_step :
       rw [left, right, sub_add_cancel, add_sub_cancel_right]
       have two : (2 : ZMod 2) = 0 := by decide
       linear_combination f t y * two
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 5000000 in
 theorem raw_of_proposes :
     let Proposes (S : Finset Edge) (v : Point) (e : Edge) : Prop :=
       (neighbors S v).card = 1 ∧ ∃ u ∈ neighbors S v,
@@ -1039,8 +944,6 @@ theorem raw_of_proposes :
   exact fun {S v e} (h : Proposes S v e) => by
     obtain ⟨hh,u,hu,b,hb,h⟩ := h
     exact (raw_witness _ _).2 ⟨v,(vertex_iff _ _).2 ⟨u,hu⟩,hh,u,hu,b,hb,h⟩
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 5000000 in
 theorem exists_proposes :
     let Proposes (S : Finset Edge) (v : Point) (e : Edge) : Prop :=
       (neighbors S v).card = 1 ∧ ∃ u ∈ neighbors S v,
@@ -1050,8 +953,6 @@ theorem exists_proposes :
   exact fun {S e} (h : e ∈ rawCandidates S) => by
     obtain ⟨v,_,hf⟩ := (raw_witness _ _).1 h
     exact ⟨v,hf⟩
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 5000000 in
 theorem local_turn :
     let UnitEdge (e : Edge) : Prop :=
       -1 ≤ e.1.1-e.2.1 ∧ e.1.1-e.2.1 ≤ 1 ∧
@@ -1071,8 +972,6 @@ theorem local_turn :
     by_cases hx : v.1 = u.1 <;> by_cases hy : v.2 = u.2 <;>
       simp_all [branchDirs,sub_eq_zero] <;> rcases hb with rfl|rfl <;>
       simp_all [color,nextColor,Prod.ext_iff] <;> omega
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 5000000 in
 theorem free_origin :
     let rot (p : Point) : Point := (-p.2, p.1)
     let turn (e : Edge) : Edge := mkEdge (rot e.1) (rot e.2)
@@ -1112,8 +1011,6 @@ theorem free_origin :
     have turn := local_turn (inv.2.2 _ hu') hb
     rw [ht,hc] at turn
     exact ⟨_,rfl,(vertex_iff _ _).2 ⟨u,hu⟩,turn.1,hc,turn.2⟩
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 5000000 in
 theorem diag_source_color :
     let rot (p : Point) : Point := (-p.2, p.1)
     let turn (e : Edge) : Edge := mkEdge (rot e.1) (rot e.2)
@@ -1150,8 +1047,6 @@ theorem diag_source_color :
     obtain ⟨z,rfl,_,ht,hv,hz⟩ := free_origin inv age prof hv he
     cases t <;> simp_all [nextColor]
     rcases mk_cases v z with h|h <;> simp_all
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 5000000 in
 theorem opposite_changes_color :
     let UnitEdge (e : Edge) : Prop :=
       -1 ≤ e.1.1-e.2.1 ∧ e.1.1-e.2.1 ≤ 1 ∧
@@ -1165,16 +1060,12 @@ theorem opposite_changes_color :
     unfold oppDiag
     rcases mk_cases (e.1.1,e.2.2) (e.2.1,e.1.2) with h|h <;>
       rw [h] <;> dsimp [color] <;> omega
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 5000000 in
 theorem opposite_is_diagonal :
     ∀ {e : Edge} (_diag : isDiag e = true), isDiag (oppDiag e) = true := by
   exact fun {e : Edge} (diag : isDiag e = true) => by
     rw [oppDiag,diag_mk]
     simp only [isDiag,Bool.and_eq_true,bne_iff_ne] at diag ⊢
     exact ⟨diag.1,diag.2.symm⟩
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 5000000 in
 theorem free_eq_added :
     let rot (p : Point) : Point := (-p.2, p.1)
     let turn (e : Edge) : Edge := mkEdge (rot e.1) (rot e.2)
@@ -1215,8 +1106,6 @@ theorem free_eq_added :
     have hc := diag_source_color inv age prof he hd
     have hc' := diag_source_color inv age prof hcross (opposite_is_diagonal hd)
     exact opposite_changes_color hu hd (hc'.trans hc.symm)
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 5000000 in
 theorem next_profile :
     let rot (p : Point) : Point := (-p.2, p.1)
     let turn (e : Edge) : Edge := mkEdge (rot e.1) (rot e.2)
@@ -1258,8 +1147,6 @@ theorem next_profile :
       rcases hpq with ⟨rfl,rfl⟩|⟨rfl,rfl⟩ <;> first
       | exact False.elim (hp hv)
       | exact ⟨(congrArg isDiag (mk_swap _ _)).trans ht,hz⟩
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 5000000 in
 theorem fresh_step :
     let Proposes (S : Finset Edge) (v : Point) (e : Edge) : Prop :=
       (neighbors S v).card = 1 ∧ ∃ u ∈ neighbors S v,
@@ -1287,8 +1174,6 @@ theorem fresh_step :
       exact Finset.mem_filter.mpr ⟨raw_of_proposes earlier, fun h => absent (inStep h),
         fun h => clear ⟨h.1, inStep h.2⟩⟩
     exact absent (Finset.mem_union_right S (accepted.symm ▸ wasFree))
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 5000000 in
 theorem seed_profile :
     let color (v : Point) : ℤ := (v.1 + v.2) % 2
     let Profile (S old : Finset Edge) (diag : Bool) (c : ℤ) : Prop :=
@@ -1303,8 +1188,6 @@ theorem seed_profile :
     intro v fresh u hu
     have seen := (vertex_iff (structureAt 2) v).2 ⟨u, hu⟩
     exact check v (Finset.mem_sdiff.mpr ⟨seen, fresh⟩) u hu
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 5000000 in
 theorem next_orientation :
     ∀ (n : ℕ), Bool.not (decide (n % 2 = 0)) = decide ((n + 1) % 2 = 0) := by
   exact fun (n : ℕ) => by
@@ -1313,8 +1196,6 @@ theorem next_orientation :
       simp [he, ho]
     · have ho : (n + 1) % 2 = 0 := by omega
       simp [he, ho]
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 5000000 in
 theorem next_color_formula :
     let nextColor (diag : Bool) (c : ℤ) := if diag then (c+1)%2 else c
     ∀ (n : ℕ), nextColor (decide (n % 2 = 0)) ((((n + 1) / 2 : ℕ) : ℤ) % 2) =
@@ -1326,8 +1207,6 @@ theorem next_color_formula :
       omega
     · simp only [nextColor, he, decide_false, Bool.false_eq_true, if_false]
       omega
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 5000000 in
 theorem stages_from_two :
     let color (v : Point) : ℤ := (v.1 + v.2) % 2
     let Proposes (S : Finset Edge) (v : Point) (e : Edge) : Prop :=
@@ -1370,8 +1249,6 @@ theorem stages_from_two :
       have profile := next_profile inv ih.1 ih.2
       rw [next_orientation, next_color_formula] at profile
       exact ⟨fresh_step (free_eq_added inv ih.1 ih.2), profile⟩
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 5000000 in
 theorem stage_age :
     let Proposes (S : Finset Edge) (v : Point) (e : Edge) : Prop :=
       (neighbors S v).card = 1 ∧ ∃ u ∈ neighbors S v,
@@ -1390,8 +1267,6 @@ theorem stage_age :
   exact fun (n : ℕ) (hn : 2 ≤ n) => by
     obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le' hn
     exact (stages_from_two k).1
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 5000000 in
 theorem stage_profile :
     let color (v : Point) : ℤ := (v.1 + v.2) % 2
     let Profile (S old : Finset Edge) (diag : Bool) (c : ℤ) : Prop :=
@@ -1411,8 +1286,6 @@ theorem stage_profile :
   exact fun (n : ℕ) (hn : 2 ≤ n) => by
     obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le' hn
     exact (stages_from_two k).2
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 5000000 in
 theorem mem_freshLeaves :
     let freshLeaves (S old : Finset Edge) : Finset Point :=
       ((vertices S) \ (vertices old)).filter fun v => (neighbors S v).card = 1
@@ -1420,8 +1293,6 @@ theorem mem_freshLeaves :
   intro freshLeaves
   exact fun {S old : Finset Edge} {v : Point} => by
     simp [freshLeaves, and_assoc]
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 5000000 in
 theorem vertex_rot :
     let rot (p : Point) : Point := (-p.2, p.1)
     ∀ (n : ℕ) (v : Point), rot v ∈ vertices (structureAt n) ↔ v ∈ vertices (structureAt n) := by
@@ -1440,8 +1311,6 @@ theorem vertex_rot :
   exact fun (n : ℕ) (v : Point) => by
     rw [vertex_iff,vertex_iff,neighbors_turn (structure_invariants n).1 (structure_invariants n).2.1]
     exact Finset.image_nonempty
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 5000000 in
 theorem vertex_mirror :
     let mirror : Bool → Point → Point := fun
       | true, p => (p.1,-p.2)
@@ -1466,8 +1335,6 @@ theorem vertex_mirror :
   exact fun (n : ℕ) (v : Point) => by
     rw [vertex_iff,vertex_iff,neighbors_mirror (b := true) (stage_reflection true n) (structure_invariants n).2.1 v]
     exact Finset.image_nonempty
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 5000000 in
 theorem fresh_rot :
     let rot (p : Point) : Point := (-p.2, p.1)
     let freshLeaves (S old : Finset Edge) : Finset Point :=
@@ -1495,8 +1362,6 @@ theorem fresh_rot :
     refine mem_freshLeaves.mpr ⟨(vertex_rot n v).mpr hv,fun h => old ((vertex_rot _ v).mp h),?_⟩
     rw [neighbors_turn (structure_invariants n).1 (structure_invariants n).2.1,
       Finset.card_image_of_injective _ rot_inj, degree]
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 5000000 in
 theorem fresh_mirror :
     let mirror : Bool → Point → Point := fun
       | true, p => (p.1,-p.2)
@@ -1530,8 +1395,6 @@ theorem fresh_mirror :
     refine mem_freshLeaves.mpr ⟨(vertex_mirror n v).mpr hv,fun h => old ((vertex_mirror _ v).mp h),?_⟩
     rw [neighbors_mirror (b := true) (stage_reflection true n) (structure_invariants n).2.1 v,
       Finset.card_image_of_injective _ (Function.LeftInverse.injective (mirror_twice true)), degree]
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 5000000 in
 theorem slantHeight_succ :
     let slantHeight (n : ℕ) : ℤ := (n : ℤ) + (n : ℤ) / 2
     ∀ (n : ℕ), slantHeight (n + 1) = slantHeight n + (if n % 2 = 0 then 1 else 2) := by
@@ -1540,8 +1403,6 @@ theorem slantHeight_succ :
     unfold slantHeight
     push_cast
     split <;> omega
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 5000000 in
 theorem slantHeight_lt_succ :
     let slantHeight (n : ℕ) : ℤ := (n : ℤ) + (n : ℤ) / 2
     ∀ (n : ℕ), slantHeight n < slantHeight (n + 1) := by
@@ -1550,8 +1411,6 @@ theorem slantHeight_lt_succ :
   exact fun (n : ℕ) => by
     rw [slantHeight_succ]
     split <;> omega
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 5000000 in
 theorem inherited :
     let slantHeight (n : ℕ) : ℤ := (n : ℤ) + (n : ℤ) / 2
     let SlantAt (n : ℕ) (v u : Point) : Prop :=
@@ -1565,8 +1424,6 @@ theorem inherited :
   exact fun {n : ℕ} {v u : Point} (below : v.1 + v.2 ≤ slantHeight n) => by
     have strict := below.trans_lt (slantHeight_lt_succ n)
     exact ⟨strict.le, fun e => (strict.ne e).elim⟩
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 5000000 in
 theorem moving :
     let slantHeight (n : ℕ) : ℤ := (n : ℤ) + (n : ℤ) / 2
     let SlantAt (n : ℕ) (v u : Point) : Prop :=
@@ -1589,8 +1446,6 @@ theorem moving :
     · have even' : (n + 1) % 2 = 0 := by omega
       simp only [even, even', if_true, if_false, add_sub_cancel_left]
       omega
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 5000000 in
 theorem even_axes :
     ∀ {n : ℕ} (_positive : 0 < n) (_even : n % 2 = 0)
         {v u b : Point} (_hu : u ∈ neighbors (structureAt n) v)
@@ -1623,8 +1478,6 @@ theorem even_axes :
     have ny : v.2 - u.2 ≠ 0 := sub_ne_zero.mpr orientation.2
     simp [branchDirs, nx, ny] at dir
     rcases dir with rfl | rfl <;> simp
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 5000000 in
 theorem slant_at :
     let slantHeight (n : ℕ) : ℤ := (n : ℤ) + (n : ℤ) / 2
     let SlantAt (n : ℕ) (v u : Point) : Prop :=
@@ -1677,8 +1530,6 @@ theorem slant_at :
           rcases mk_cases v z with eq | eq <;>
             change (mkEdge v z).1 = p ∧ (mkEdge v z).2 = q ∨ (mkEdge v z).1 = q ∧ (mkEdge v z).2 = p at ends <;>
             rw [eq] at ends <;> rcases ends with ⟨rfl,rfl⟩ | ⟨rfl,rfl⟩ <;> first | exact hz | exact hv
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 5000000 in
 theorem slant_vertex_bound :
     let slantHeight (n : ℕ) : ℤ := (n : ℤ) + (n : ℤ) / 2
     ∀ {n : ℕ} {v : Point} (_hv : v ∈ vertices (structureAt n)), v.1 + v.2 ≤ slantHeight n := by
@@ -1692,6 +1543,8 @@ theorem slant_vertex_bound :
   exact fun {n : ℕ} {v : Point} (hv : v ∈ vertices (structureAt n)) => by
     obtain ⟨u, hu⟩ := (vertex_iff _ _).1 hv
     exact (slant_at n v u hu).1
+end FrontierLemmas
+
 end RoomSource.Frontier
 
 -- Source: https://github.com/lefttosolve2/open-math-agents/blob/main/proofs/oeis-a194433.R1.H1.R1.H3.lean (via LTS Wiki)

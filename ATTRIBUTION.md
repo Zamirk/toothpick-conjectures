@@ -37,4 +37,6 @@ The [upstream Lean code](#lean-dependencies-and-changes) retains its Apache 2.0 
 
 ## Reconstruct the boundary proof
 
+Five files share Lean's recursion and computation limits across consecutive lemmas. The extractor checks that restoring the settings before each of the 310 lemmas reproduces the original text of each block exactly.
+
 The [extraction script](provenance/extract.py) reconstructs the axial dependency from SHA-256-pinned sources. To compare it independently, run it from a new empty directory, supplying the path to a saved PR diff or using `--fetch`. The latter downloads public source files. The script writes Lean files into its working directory. Rebuilding the included proof requires no GitHub problem repository.

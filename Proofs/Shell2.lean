@@ -73,8 +73,11 @@ theorem mk_cases :
   exact fun (p q : Point) => by
     unfold mkEdge
     split <;> simp
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 5000000 in
+
+section FrontierLemmas
+set_option maxRecDepth 12000
+set_option maxHeartbeats 5000000
+
 theorem mk_swap :
     ∀ (p q : Point), mkEdge q p = mkEdge p q := by
   exact fun (p q : Point) => by
@@ -82,8 +85,6 @@ theorem mk_swap :
     rcases q with ⟨c,d⟩
     simp only [mkEdge, ptLe, Bool.or_eq_true, decide_eq_true_eq, Bool.and_eq_true, beq_iff_eq]
     split <;> split <;> simp_all [Prod.ext_iff] <;> omega
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 5000000 in
 theorem canon_mk :
     let Canonical (e : Edge) : Prop := mkEdge e.1 e.2 = e
     ∀ (p q : Point), Canonical (mkEdge p q) := by
@@ -94,23 +95,17 @@ theorem canon_mk :
     · unfold Canonical
       rw [h]
       exact (mk_swap p q).trans h
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 5000000 in
 theorem diag_mk :
     ∀ (p q : Point), isDiag (mkEdge p q) = (p.1 != q.1 && p.2 != q.2) := by
   exact fun (p q : Point) => by
     rcases mk_cases p q with h|h <;> rw [h] <;> simp only [isDiag]
     congr 1 <;> exact bne_comm
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 5000000 in
 theorem opp_mk :
     ∀ (p q : Point), oppDiag (mkEdge p q) = mkEdge (p.1,q.2) (q.1,p.2) := by
   exact fun (p q : Point) => by
     rcases mk_cases p q with h|h
     · simp [oppDiag,h]
     · simpa [oppDiag,h] using mk_swap (p.1,q.2) (q.1,p.2)
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 5000000 in
 theorem neighbor_iff :
     ∀ (S : Finset Edge) (v u : Point), u ∈ neighbors S v ↔ ∃ e ∈ S,
           (e.1 = v ∧ e.2 = u) ∨ (e.1 = u ∧ e.2 = v) := by
@@ -123,8 +118,6 @@ theorem neighbor_iff :
     · rintro ⟨e,he,h|h⟩
       · exact ⟨e,⟨he,Or.inl h.1⟩,by simp [h.1,h.2]⟩
       · exact ⟨e,⟨he,Or.inr h.2⟩,by grind⟩
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 5000000 in
 theorem neighbor_mk :
     let Canonical (e : Edge) : Prop := mkEdge e.1 e.2 = e
     ∀ {S : Finset Edge} (_canon : ∀ e ∈ S, Canonical e) (v u : Point), u ∈ neighbors S v ↔ mkEdge v u ∈ S := by
@@ -140,22 +133,16 @@ theorem neighbor_mk :
     · intro h
       refine ⟨_,h,?_⟩
       rcases mk_cases v u with hh|hh <;> simp [hh]
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 5000000 in
 theorem vertex_iff :
     ∀ (S : Finset Edge) (v : Point), v ∈ vertices S ↔ ∃ u, u ∈ neighbors S v := by
   exact fun (S : Finset Edge) (v : Point) => by
     simp only [vertices, Finset.mem_biUnion, Finset.mem_insert,Finset.mem_singleton,neighbor_iff]
     grind
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 5000000 in
 theorem in_mk_edge :
     ∀ {p q t u : Point} (_h : mkEdge p q = mkEdge t u), (p = t ∧ q = u) ∨ (p = u ∧ q = t) := by
   exact fun {p q t u : Point} (h : mkEdge p q = mkEdge t u) => by
     rcases mk_cases p q with hh|hh <;> rcases mk_cases t u with h'|h' <;>
       rw [hh,h'] at h <;> simp only [Prod.mk.injEq] at h <;> tauto
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 5000000 in
 theorem power_step :
     ∀ (f : ℕ → ℤ → ZMod 2)
         (_step : ∀ t y, f (t+1) y = f t (y-1)+f t (y+1))
@@ -173,14 +160,14 @@ theorem power_step :
       rw [left, right, sub_add_cancel, add_sub_cancel_right]
       have two : (2 : ZMod 2) = 0 := by decide
       linear_combination f t y * two
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 5000000 in
 theorem opposite_is_diagonal :
     ∀ {e : Edge} (_diag : isDiag e = true), isDiag (oppDiag e) = true := by
   exact fun {e : Edge} (diag : isDiag e = true) => by
     rw [oppDiag,diag_mk]
     simp only [isDiag,Bool.and_eq_true,bne_iff_ne] at diag ⊢
     exact ⟨diag.1,diag.2.symm⟩
+end FrontierLemmas
+
 end RoomSource.Frontier
 
 -- Source: https://github.com/lefttosolve2/open-math-agents/blob/main/proofs/oeis-a194433.R1.H1.R1.H2.lean (via LTS Wiki)

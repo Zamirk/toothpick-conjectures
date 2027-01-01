@@ -28,6 +28,26 @@ if not fetch:
     for part in raw.split('diff --git ')[1:]:
         f=part.split()[0][2:]
         diffs[f]=''.join(l[1:]+'\n' for l in part.splitlines() if l.startswith('+') and not l.startswith('+++'))
+
+
+def share_limits(body):
+    """Keep the original limits on exactly the same run of frontier lemmas."""
+    pair = 'set_option maxRecDepth 12000 in\nset_option maxHeartbeats 5000000 in\n'
+    start = body.index(pair)
+    # Each input is hash-pinned. Shell11 has further lemmas after this block.
+    boundary = re.compile(r'^(?:lemma transpose_new :|end Src\.Rim|end RoomSource\.Frontier)$', re.M)
+    match = boundary.search(body, start)
+    if not match:
+        raise ValueError('Missing end of the frontier lemmas.')
+    stop = match.start()
+    lemmas = body[start:stop].replace(pair, '')
+    restored = re.sub(r'^(?=(?:lemma|theorem) )', pair, lemmas, flags=re.M)
+    if restored != body[start:stop] or pair in body[stop:]:
+        raise ValueError('The frontier lemmas no longer have uniform resource limits.')
+    return (body[:start] + '\nsection FrontierLemmas\n' + pair.replace(' in\n', '\n') +
+            '\n' + lemmas + 'end FrontierLemmas\n\n' + body[stop:])
+
+
 def emit(name,data):
     if re.search(r'\b(?:sorry|admit|axiom|unsafe|native_decide|run_cmd)\b',data):
         raise ValueError(f'Unexpected unchecked code in {name}')
@@ -49,6 +69,8 @@ for name,(suf,digest) in inputs.items():
         body=body.replace('_root_.Src.',f'_root_.{name}.Src.')
         body=body.replace('theorem OMA.solution','theorem solved')
         body='namespace '+name+'\n'+body+'\nend '+name+'\n'
+    if name in {'Shell11', 'Shell12', 'Shell2', 'Shell3', 'Shell4'}:
+        body = share_limits(body)
     if name=='Shell13' and '--full' not in sys.argv:
         # H1.R1.H1.R1.H2 already defines all but these four blocks of H3.
         # Avoid checking ~7800 identical lines twice on memory-limited systems.

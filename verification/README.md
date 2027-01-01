@@ -13,7 +13,7 @@ Use a shell in the root of a local copy. No problem account or submission servic
 
 ## Lean verification
 
-The [cleanup record](cleanup.txt) covers the current source files. The earlier records below document the original version before the small refactor. The statements of both conjectures and the growth models are unchanged.
+The [current verification record](cleanup.txt) covers a fresh build of all 34 proof files. The [boundary audit](../provenance/shell-check.txt) lists the ten files reconstructed from upstream sources, with their hashes, line counts and warnings. Both conjecture statements and the growth models are unchanged.
 
 Choose at most one theorem flag. Combine it with `--offline` to reuse installed dependencies or `--sources` to inspect the selection without compiling. For example, `./verify --formula --sources` checks the full source manifest and reports 20 selected modules and 14 required axiom reports. The power proof selects 22 modules and 7 reports. The two proofs share nine modules.
 
@@ -23,7 +23,7 @@ The [verifier](../scripts/verify.py) checks the source [manifest](../Proofs/SHA2
 
 The accepted assumptions are `propext`, `Classical.choice` and `Quot.sound`. Kernel replay uses Lean’s own kernel again. The build trusts Lean and its dependencies. The source scan supplements those checks. It is possible for correct proofs to trigger style or unused-tactic warnings.
 
-| Record | What it shows |
+| Earlier records | What they show |
 |---|---|
 | [Full local build](lean.txt) | All 34 modules compiled from source and replayed in one run, followed by 20 axiom reports |
 | [Joint theorem](both.txt) | Exact statement of both conjectures, axiom report and replay |

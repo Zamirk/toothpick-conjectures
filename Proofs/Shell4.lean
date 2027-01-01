@@ -73,8 +73,11 @@ lemma mk_cases :
   exact fun (p q:Point) => by
     unfold mkEdge
     split <;> simp
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 5000000 in
+
+section FrontierLemmas
+set_option maxRecDepth 12000
+set_option maxHeartbeats 5000000
+
 lemma mk_swap :
     ∀ (p q:Point), mkEdge q p = mkEdge p q := by
   exact fun (p q:Point) => by
@@ -82,8 +85,6 @@ lemma mk_swap :
     rcases q with ⟨c,d⟩
     simp only [mkEdge, ptLe, Bool.or_eq_true, decide_eq_true_eq, Bool.and_eq_true, beq_iff_eq]
     split <;> split <;> simp_all [Prod.ext_iff] <;> omega
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 5000000 in
 lemma canon_mk :
     let Canon (e:Edge):Prop := mkEdge e.1 e.2 = e
     ∀ (p q:Point), Canon (mkEdge p q) := by
@@ -94,8 +95,6 @@ lemma canon_mk :
     · unfold Canon
       rw [h]
       exact (mk_swap p q).trans h
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 5000000 in
 lemma turn_mk :
     let rot (p:Point):Point := (-p.2, p.1)
     let turn (e:Edge):Edge := mkEdge (rot e.1) (rot e.2)
@@ -105,8 +104,6 @@ lemma turn_mk :
     rcases mk_cases p q with h|h
     · simp [turn,h]
     · simp [turn,h,mk_swap]
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 5000000 in
 lemma turn_four :
     let rot (p:Point):Point := (-p.2, p.1)
     let turn (e:Edge):Edge := mkEdge (rot e.1) (rot e.2)
@@ -123,8 +120,6 @@ lemma turn_four :
     have fourth := turn_mk (rot (rot (rot x))) (rot (rot (rot y)))
     exact (congrArg (fun z => turn (turn (turn z))) first).trans
       (second.trans (third.trans (fourth.trans (by simpa only [x,y,rot,neg_neg] using he))))
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 5000000 in
 lemma mem_turn :
     let rot (p:Point):Point := (-p.2, p.1)
     let turn (e:Edge):Edge := mkEdge (rot e.1) (rot e.2)
@@ -136,15 +131,11 @@ lemma mem_turn :
   exact fun {S:Finset Edge} (h:Closed S) (e:Edge) (he:Canon e) => by
     refine ⟨fun ht => ?_, h e⟩
     simpa only [turn_four e he] using h _ (h _ (h _ ht))
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 5000000 in
 lemma diag_mk :
     ∀ (p q:Point), isDiag (mkEdge p q) = (p.1 != q.1 && p.2 != q.2) := by
   exact fun (p q:Point) => by
     rcases mk_cases p q with h|h <;> rw [h] <;> simp only [isDiag]
     congr 1 <;> exact bne_comm
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 5000000 in
 lemma diag_turn :
     let rot (p:Point):Point := (-p.2, p.1)
     let turn (e:Edge):Edge := mkEdge (rot e.1) (rot e.2)
@@ -155,16 +146,12 @@ lemma diag_turn :
     rw [diag_mk]
     apply Bool.eq_iff_iff.mpr
     simp [rot,isDiag,and_comm]
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 5000000 in
 lemma opp_mk :
     ∀ (p q:Point), oppDiag (mkEdge p q) = mkEdge (p.1,q.2) (q.1,p.2) := by
   exact fun (p q:Point) => by
     rcases mk_cases p q with h|h
     · simp [oppDiag,h]
     · simpa [oppDiag,h] using mk_swap (p.1,q.2) (q.1,p.2)
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 5000000 in
 lemma opp_turn :
     let rot (p:Point):Point := (-p.2, p.1)
     let turn (e:Edge):Edge := mkEdge (rot e.1) (rot e.2)
@@ -175,8 +162,6 @@ lemma opp_turn :
     change turn (mkEdge _ _) = oppDiag (mkEdge (rot e.1) (rot e.2))
     rw [turn_mk,opp_mk]
     exact mk_swap _ _
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 5000000 in
 lemma neighbor_iff :
     ∀ (S:Finset Edge) (v u:Point), u ∈ neighbors S v ↔ ∃ e ∈ S,
           (e.1 = v ∧ e.2 = u) ∨ (e.1 = u ∧ e.2 = v) := by
@@ -189,8 +174,6 @@ lemma neighbor_iff :
     · rintro ⟨e,he,h|h⟩
       · exact ⟨e,⟨he,Or.inl h.1⟩,by simp [h.1,h.2]⟩
       · exact ⟨e,⟨he,Or.inr h.2⟩,by grind⟩
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 5000000 in
 lemma neighbor_mk :
     let Canon (e:Edge):Prop := mkEdge e.1 e.2 = e
     ∀ {S:Finset Edge} (_canon:∀ e ∈ S, Canon e) (v u:Point), u ∈ neighbors S v ↔ mkEdge v u ∈ S := by
@@ -206,8 +189,6 @@ lemma neighbor_mk :
     · intro h
       refine ⟨_,h,?_⟩
       rcases mk_cases v u with hh|hh <;> simp [hh]
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 5000000 in
 lemma rot_inj :
     let rot (p:Point):Point := (-p.2, p.1)
     Function.Injective rot := by
@@ -215,8 +196,6 @@ lemma rot_inj :
   exact by
     rintro ⟨x,y⟩ ⟨a,b⟩ h
     simpa [rot, Prod.ext_iff, and_comm] using h
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 5000000 in
 lemma neighbors_turn :
     let rot (p:Point):Point := (-p.2, p.1)
     let turn (e:Edge):Edge := mkEdge (rot e.1) (rot e.2)
@@ -241,15 +220,11 @@ lemma neighbors_turn :
     · rintro hm
       obtain ⟨z,hz,h⟩ := Finset.mem_image.mp hm
       rwa [←rot_inj h]
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 5000000 in
 lemma vertex_iff :
     ∀ (S:Finset Edge) (v:Point), v ∈ vertices S ↔ ∃ u, u ∈ neighbors S v := by
   exact fun (S:Finset Edge) (v:Point) => by
     simp only [vertices, Finset.mem_biUnion, Finset.mem_insert,Finset.mem_singleton,neighbor_iff]
     grind
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 5000000 in
 lemma dirs_turn :
     let rot (p:Point):Point := (-p.2, p.1)
     ∀ (d b:Point) (_hd : d ≠ (0,0)) (_hb : b ∈ branchDirs d), rot b ∈ branchDirs (rot d) := by
@@ -258,8 +233,6 @@ lemma dirs_turn :
     obtain ⟨x,y⟩ := d
     by_cases hx : x = 0 <;> by_cases hy : y = 0 <;>
       simp_all [rot,branchDirs,Prod.ext_iff] <;> grind
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 5000000 in
 lemma raw_witness :
     ∀ (S:Finset Edge) (e:Edge), e ∈ rawCandidates S ↔
         ∃ v ∈ vertices S, (neighbors S v).card = 1 ∧ ∃ u ∈ neighbors S v,
@@ -273,8 +246,6 @@ lemma raw_witness :
       · simp at hh
     · rintro ⟨v,hv,hd,hh⟩
       exact ⟨v,hv,by simpa only [hd,if_true,Finset.mem_biUnion,Finset.mem_image,List.mem_toFinset] using hh⟩
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 5000000 in
 lemma raw_closed :
     let rot (p:Point):Point := (-p.2, p.1)
     let turn (e:Edge):Edge := mkEdge (rot e.1) (rot e.2)
@@ -310,8 +281,6 @@ lemma raw_closed :
     · convert hh using 2; simp [rot]; omega
     · rw [turn_mk]
       simp [rot,add_comm]
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 5000000 in
 lemma raw_canon :
     let Canon (e:Edge):Prop := mkEdge e.1 e.2 = e
     ∀ {S:Finset Edge} {e:Edge} (_h : e ∈ rawCandidates S), Canon e := by
@@ -320,8 +289,6 @@ lemma raw_canon :
   exact fun {S:Finset Edge} {e:Edge} (h : e ∈ rawCandidates S) => by
     obtain ⟨_,_,_,_,_,_,_,rfl⟩ := (raw_witness _ _).1 h
     exact canon_mk _ _
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 5000000 in
 lemma free_closed :
     let rot (p:Point):Point := (-p.2, p.1)
     let turn (e:Edge):Edge := mkEdge (rot e.1) (rot e.2)
@@ -341,8 +308,6 @@ lemma free_closed :
     · exact fun h => hn ((mem_turn hc _ (raw_canon he)).1 h)
     · rw [diag_turn,←opp_turn,mem_turn hc (oppDiag e) (canon_mk _ _)]
       exact hx
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 5000000 in
 lemma added_closed :
     let rot (p:Point):Point := (-p.2, p.1)
     let turn (e:Edge):Edge := mkEdge (rot e.1) (rot e.2)
@@ -360,8 +325,6 @@ lemma added_closed :
     refine Finset.mem_filter.mpr ⟨hf _ he,?_⟩
     rw [diag_turn,←opp_turn,mem_turn hf (oppDiag e) (canon_mk _ _)]
     exact hx
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 5000000 in
 lemma raw_unit :
     let UnitEdge (e:Edge):Prop :=
       -1 ≤ e.1.1-e.2.1 ∧ e.1.1-e.2.1 ≤ 1 ∧
@@ -382,13 +345,9 @@ lemma raw_unit :
         simp [branchDirs,hx,hy] at hb <;> rcases hb with rfl|rfl <;> dsimp <;> omega
     rcases mk_cases v (v.1+b.1,v.2+b.2) with hh|hh <;>
       rw [hh] <;> simp only [UnitEdge,ne_eq,Prod.ext_iff] <;> omega
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 5000000 in
 lemma added_raw :
     ∀ {S:Finset Edge} {e:Edge} (_h : e ∈ addedEdges S), e ∈ rawCandidates S := by
   exact fun {S:Finset Edge} {e:Edge} (h : e ∈ addedEdges S) => (Finset.mem_filter.mp (Finset.mem_filter.mp h).1).1
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 5000000 in
 lemma added_invariants :
     let rot (p:Point):Point := (-p.2, p.1)
     let turn (e:Edge):Edge := mkEdge (rot e.1) (rot e.2)
@@ -412,8 +371,6 @@ lemma added_invariants :
     obtain ⟨hc,hcan,hu⟩ := hs
     exact ⟨added_closed (free_closed hc (raw_closed hc hcan (fun e he => (hu e he).2.2.2.2))),
       fun _ he => raw_canon (added_raw he),fun _ he => raw_unit hu (added_raw he)⟩
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 5000000 in
 lemma structure_invariants :
     let rot (p:Point):Point := (-p.2, p.1)
     let turn (e:Edge):Edge := mkEdge (rot e.1) (rot e.2)
@@ -454,15 +411,11 @@ lemma structure_invariants :
           exact (Finset.mem_union.mp he).elim (hcan e) (hacan e)
         · intro e he
           exact (Finset.mem_union.mp he).elim (hu e) (hau e)
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 5000000 in
 lemma in_mk_edge :
     ∀ {p q t u:Point} (_h : mkEdge p q = mkEdge t u), (p = t ∧ q = u) ∨ (p = u ∧ q = t) := by
   exact fun {p q t u:Point} (h : mkEdge p q = mkEdge t u) => by
     rcases mk_cases p q with hh|hh <;> rcases mk_cases t u with h'|h' <;>
       rw [hh,h'] at h <;> simp only [Prod.mk.injEq] at h <;> tauto
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 5000000 in
 lemma unit_neighbor :
     let UnitEdge (e:Edge):Prop :=
       -1 ≤ e.1.1-e.2.1 ∧ e.1.1-e.2.1 ≤ 1 ∧
@@ -476,8 +429,6 @@ lemma unit_neighbor :
     have hh := h _ he
     unfold UnitEdge at hh
     rcases hp with ⟨rfl,rfl⟩|⟨rfl,rfl⟩ <;> omega
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 5000000 in
 lemma direction_bounds :
     ∀ {v u b:Point}
         (_lim : -1 ≤ v.1-u.1 ∧ v.1-u.1 ≤ 1 ∧ -1 ≤ v.2-u.2 ∧ v.2-u.2 ≤ 1)
@@ -487,8 +438,6 @@ lemma direction_bounds :
       (hb : b ∈ branchDirs (v.1-u.1,v.2-u.2)) => by
     by_cases hx : v.1-u.1=0 <;> by_cases hy : v.2-u.2=0 <;>
       simp [branchDirs,hx,hy] at hb <;> rcases hb with rfl|rfl <;> dsimp <;> omega
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 5000000 in
 lemma bound_next :
     let peak (n:ℕ):ℤ := (n:ℤ)/2
     let FrontBound (n:ℕ) (p q:Point):Prop :=
@@ -519,8 +468,6 @@ lemma bound_next :
       simp [branchDirs,dx,ny] at hb
       rcases hb with rfl|rfl <;> simp only at * <;>
         unfold peak at * <;> push_cast <;> split <;> omega
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 5000000 in
 lemma bounds_at :
     let peak (n:ℕ):ℤ := (n:ℤ)/2
     let FrontBound (n:ℕ) (p q:Point):Prop :=
@@ -578,8 +525,6 @@ lemma bounds_at :
           rcases mk_cases v z with hh|hh <;>
             change (mkEdge v z).1 = p ∧ (mkEdge v z).2 = q ∨ (mkEdge v z).1 = q ∧ (mkEdge v z).2 = p at hpair <;>
             rw [hh] at hpair <;> rcases hpair with ⟨rfl,rfl⟩|⟨rfl,rfl⟩ <;> first | exact hz | exact hvz
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 5000000 in
 lemma vertex_bound :
     let peak (n:ℕ):ℤ := (n:ℤ)/2
     ∀ {p:Point} {n:ℕ} (_hp : p ∈ vertices (structureAt n)), p.1 ≤ n ∧ (p.1=n → p.2 ≤ peak n ∧ p.2%2=peak n%2) := by
@@ -594,8 +539,6 @@ lemma vertex_bound :
     obtain ⟨u,hu⟩ := (vertex_iff _ _).1 hp
     obtain ⟨hx,hf⟩ := bounds_at n p u hu
     exact ⟨hx,fun h => ⟨(hf h).1,(hf h).2.1⟩⟩
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 5000000 in
 lemma edge_absent :
     ∀ {n:ℕ} {p q:Point} (_h : q ∉ vertices (structureAt n)), mkEdge p q ∉ structureAt n := by
   let rot (p:Point):Point := (-p.2, p.1)
@@ -615,8 +558,6 @@ lemma edge_absent :
     apply (vertex_iff _ _).2
     refine ⟨p,(neighbor_mk (structure_invariants n).2.1 _ _).2 ?_⟩
     rwa [mk_swap]
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 5000000 in
 lemma raw_absent :
     ∀ {S:Finset Edge} {p q:Point} (_hp : p ∉ vertices S) (_hq : q ∉ vertices S), mkEdge p q ∉ rawCandidates S := by
   exact fun {S:Finset Edge} {p q:Point} (hp : p ∉ vertices S) (hq : q ∉ vertices S) => by
@@ -625,8 +566,6 @@ lemma raw_absent :
     rcases in_mk_edge eq with hh|hh
     · exact hp (hh.1 ▸ hv)
     · exact hq (hh.1 ▸ hv)
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 5000000 in
 lemma column_dirs :
     ∀ {n:ℕ} {z d:ℤ} {u:Point}
         (_hu : u ∈ neighbors (structureAt n) ((n:ℤ),z)), (1,d) ∈ branchDirs ((n:ℤ)-u.1,z-u.2) ↔
@@ -653,8 +592,6 @@ lemma column_dirs :
       have dy : z-u.2 ≠ 0 := by omega
       have ev : n%2=0 := by omega
       simp [branchDirs,dy,ev]
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 5000000 in
 lemma right_absent :
     ∀ (n:ℕ) (y:ℤ), ((n:ℤ)+1,y) ∉ vertices (structureAt n) := by
   let peak (n:ℕ):ℤ := (n:ℤ)/2
@@ -664,14 +601,10 @@ lemma right_absent :
     have ht := (vertex_bound h).1
     dsimp only at ht
     omega
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 5000000 in
 lemma structure_next :
     ∀ {n:ℕ} (_hn : 1 ≤ n), structureAt (n+1) = structureAt n ∪ addedEdges (structureAt n) := by
   exact fun {n:ℕ} (hn : 1 ≤ n) => by
     cases n <;> first | omega | rfl
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 5000000 in
 lemma outgoing_column_added :
     let ColumnLeaf (n:ℕ) (y:ℤ):Prop :=
       (neighbors (structureAt n) ((n:ℤ),y)).card = 1
@@ -709,8 +642,6 @@ lemma outgoing_column_added :
       dsimp only at hz' hy'
       split at step <;> omega
     exact raw_absent across (right_absent n z) (Finset.mem_filter.mp h).1
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 5000000 in
 lemma column_neighbors :
     let ColumnLeaf (n:ℕ) (y:ℤ):Prop :=
       (neighbors (structureAt n) ((n:ℤ),y)).card = 1
@@ -760,8 +691,6 @@ lemma column_neighbors :
         exact False.elim (right_absent n y hs)
     · rintro ⟨z,rfl,leaf,step⟩
       exact Or.inr (outgoing_column_added leaf step)
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 5000000 in
 lemma power_step :
     ∀ (f:ℕ → ℤ → ZMod 2)
         (_step:∀ t y, f (t+1) y = f t (y-1)+f t (y+1))
@@ -779,8 +708,6 @@ lemma power_step :
       rw [left, right, sub_add_cancel, add_sub_cancel_right]
       have two:(2:ZMod 2) = 0 := by decide
       linear_combination f t y * two
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 5000000 in
 lemma bit_succ_ne_zero :
     let bit:ℕ → ℤ → ZMod 2 := Nat.rec (fun y => if y=0 then 1 else 0) (fun _ f y => f (y-1)+f (y+1))
     ∀ (t:ℕ) (y:ℤ), bit (t+1) y ≠ 0 ↔
@@ -789,8 +716,6 @@ lemma bit_succ_ne_zero :
   exact fun (t:ℕ) (y:ℤ) => by
     have law:∀ a b:ZMod 2, a+b ≠ 0 ↔ (a ≠ 0 ∧ b = 0) ∨ (a = 0 ∧ b ≠ 0) := by decide
     exact law _ _
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 5000000 in
 lemma columnLeaf_next :
     let ColumnLeaf (n:ℕ) (y:ℤ):Prop :=
       (neighbors (structureAt n) ((n:ℤ),y)).card = 1
@@ -844,8 +769,6 @@ lemma columnLeaf_next :
       rw [e]
       by_cases l:ColumnLeaf n (y-1) <;> by_cases r:ColumnLeaf n (y+1) <;>
         simp [l,r,Xor,distinct]
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 5000000 in
 lemma columnLeaf_one :
     let ColumnLeaf (n:ℕ) (y:ℤ):Prop :=
       (neighbors (structureAt n) ((n:ℤ),y)).card = 1
@@ -864,8 +787,6 @@ lemma columnLeaf_one :
     · rintro rfl
       unfold ColumnLeaf
       decide +kernel
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 5000000 in
 lemma columnLeaf_iff_bit :
     let ColumnLeaf (n:ℕ) (y:ℤ):Prop :=
       (neighbors (structureAt n) ((n:ℤ),y)).card = 1
@@ -893,16 +814,12 @@ lemma columnLeaf_iff_bit :
       · rw [if_neg h,show (n+1)/2=n/2+1 by omega,bit_succ_ne_zero]
         simp only [Xor,ih,not_not]
         tauto
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 5000000 in
 lemma opposite_is_diagonal :
     ∀ {e:Edge} (_diag : isDiag e = true), isDiag (oppDiag e) = true := by
   exact fun {e:Edge} (diag : isDiag e = true) => by
     rw [oppDiag,diag_mk]
     simp only [isDiag,Bool.and_eq_true,bne_iff_ne] at diag ⊢
     exact ⟨diag.1,diag.2.symm⟩
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 5000000 in
 lemma mem_freshLeaves :
     let freshLeaves (S old:Finset Edge):Finset Point :=
       ((vertices S) \ (vertices old)).filter fun v => (neighbors S v).card = 1
@@ -910,6 +827,8 @@ lemma mem_freshLeaves :
   intro freshLeaves
   exact fun {S old:Finset Edge} {v:Point} => by
     simp [freshLeaves, and_assoc]
+end FrontierLemmas
+
 end Src.Rim
 
 -- Source: https://github.com/lefttosolve2/open-math-agents/blob/main/proofs/oeis-a194433.R1.H1.R1.H4.lean (via LTS Wiki)

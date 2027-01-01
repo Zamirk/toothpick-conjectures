@@ -2,80 +2,78 @@ Lean verification of both toothpick results
 
 Lean (version 4.33.1, arm64-apple-darwin24.6.0, commit 819816b2e0a3bf405af45ae5c7af2491d8f5bee6, Release)
 Mathlib v4.33.1
-Baseline commit 07d7a183ddff1cf3fdc81e7808c08a5335bdff78
-SHA-256 of Proofs/SHA256SUMS  f9f7122e6a02d762c5311528d9c3a0a2152d240bf1ea16d8dee47357e0a5ac9c
+Baseline commit 501a85107d93cad08c81a89a4a47397cf4311081
+SHA-256 of Proofs/SHA256SUMS  26d72e403c4c11ba3a0f1f2a6eac49af748b05502832c0e4da06d9ac7f01d603
 
-The 34 proof files now have 57,243 lines. The three
-auxiliary Lean checks are separate. The growth models, final theorem
-statements and complete imported boundary proof are unchanged.
+The 34 proof files contain 56,658 lines. Three auxiliary Lean checks add 55.
+Five sections replace 310 repeated pairs of resource settings. Expanding
+those sections reproduces the previous five files byte for byte. All other
+Lean sources, including the growth rules and theorem statements, are unchanged.
 
-Each module below was compiled with lean -j1 -DElab.async=false and
-replayed with leanchecker -v and the explicit module name. This audit
-reuses 12 modules from a verified build of the power proof. Their sources
-and all their local dependencies match the baseline byte for byte.
-All 22 remaining modules were rebuilt and replayed from the current
-sources, including the two final theorems and their conjunction.
+Run ./verify to rebuild the proofs. This local run used ./verify --offline
+with preinstalled Lean and Mathlib. It compiled every project module from
+source in an empty directory and replayed each one with leanchecker -v.
 
-Run ./verify to rebuild the whole project from scratch.
-Run ./test for finite checks and the source manifest.
+[1/34] Replayed Common (0 warnings)
+[2/34] Replayed Base (0 warnings)
+[3/34] Replayed Plus (0 warnings)
+[4/34] Replayed PlusTwo (0 warnings)
+[5/34] Replayed Single (0 warnings)
+[6/34] Replayed Walls (0 warnings)
+[7/34] Replayed WedRules (0 warnings)
+[8/34] Replayed WedRegion (0 warnings)
+[9/34] Replayed Holes (0 warnings)
+[10/34] Replayed Transfer (0 warnings)
+[11/34] Replayed Count (0 warnings)
+[12/34] Replayed Actual (0 warnings)
+[13/34] Replayed ShellGoal (0 warnings)
+[14/34] Replayed ShellR (9 warnings)
+[15/34] Replayed Shell4 (81 warnings)
+[16/34] Replayed Shell2 (59 warnings)
+[17/34] Replayed Shell3 (80 warnings)
+[18/34] Replayed ShellRR (6 warnings)
+[19/34] Replayed Shell11 (132 warnings)
+[20/34] Replayed Shell12 (111 warnings)
+[21/34] Replayed Shell13 (0 warnings)
+[22/34] Replayed Dyadic (0 warnings)
+[23/34] Replayed Pieces (0 warnings)
+[24/34] Replayed ChartCounts (0 warnings)
+[25/34] Replayed Reciprocal (0 warnings)
+[26/34] Replayed Wedges (0 warnings)
+[27/34] Replayed WedFresh (0 warnings)
+[28/34] Replayed Regions (0 warnings)
+[29/34] Replayed Partition (0 warnings)
+[30/34] Replayed Seams (0 warnings)
+[31/34] Replayed Identity (0 warnings)
+[32/34] Replayed Shell (0 warnings)
+[33/34] Replayed A194271 (0 warnings)
+[34/34] Replayed Both (0 warnings)
 
-Identical modules reused from the power proof
-Base
-Common
-Shell
-Shell11
-Shell12
-Shell13
-Shell2
-Shell3
-Shell4
-ShellGoal
-ShellR
-ShellRR
-
-Rebuilt modules in order of replay (compiler warnings)
-Plus (0)
-PlusTwo (0)
-Single (0)
-Walls (0)
-WedRules (0)
-WedRegion (0)
-Holes (0)
-Transfer (0)
-Count (0)
-Actual (0)
-Dyadic (0)
-A194271 (0)
-Pieces (0)
-ChartCounts (0)
-Reciprocal (0)
-Wedges (0)
-WedFresh (0)
-Regions (0)
-Partition (0)
-Seams (0)
-Identity (0)
-Both (0)
-
-Axiom reports from the rebuilt conjunction and its dependencies
-
-'Mosaic.A194271_formula' depends on axioms: [propext, Classical.choice, Quot.sound]
-'Mosaic.assembly' depends on axioms: [propext, Classical.choice, Quot.sound]
-'Mosaic.corrected' depends on axioms: [propext, Classical.choice, Quot.sound]
-'Mosaic.downCard' depends on axioms: [propext, Classical.choice, Quot.sound]
-'Mosaic.eastCard' depends on axioms: [propext, Classical.choice, Quot.sound]
-'Mosaic.narrowCount' depends on axioms: [propext, Classical.choice, Quot.sound]
-'Mosaic.northCard' depends on axioms: [propext, Classical.choice, Quot.sound]
-'Mosaic.partition' depends on axioms: [propext, Classical.choice, Quot.sound]
-'Mosaic.reciprocal' depends on axioms: [propext, Classical.choice, Quot.sound]
-'Mosaic.wedgeFresh' depends on axioms: [propext, Classical.choice, Quot.sound]
-'Mosaic.wedgeNoCross' depends on axioms: [propext, Classical.choice, Quot.sound]
-'Mosaic.wideCount' depends on axioms: [propext, Classical.choice, Quot.sound]
-'Shell.checked' depends on axioms: [propext, Classical.choice, Quot.sound]
-'Single.classify' depends on axioms: [propext, Classical.choice, Quot.sound]
-'Single.count' depends on axioms: [propext, Classical.choice, Quot.sound]
-'Toothpicks.A194271' depends on axioms: [propext, Classical.choice, Quot.sound]
+theorem Toothpicks.both : (∀ (k : ℕ), 3 ≤ k → Toothpicks.a (2 ^ k + 2) = 32) ∧
+  ∀ (n : ℕ),
+    3 ≤ n →
+      ↑(Toothpicks.a n) = 4 * (↑(b (n - 1)) - d n) + 2 * (↑(c n) - d (n + 1)) + 2 * (↑(c (n + 2)) - d (n + 1)) + 8 :=
+⟨A194271, A194271_formula⟩
 'Toothpicks.both' depends on axioms: [propext, Classical.choice, Quot.sound]
-'Toothpicks.dyadic' depends on axioms: [propext, Classical.choice, Quot.sound]
-'Toothpicks.exposed' depends on axioms: [propext, Classical.choice, Quot.sound]
-'Toothpicks.same_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+Mosaic.A194271_formula Classical.choice, Quot.sound, propext
+Mosaic.assembly Classical.choice, Quot.sound, propext
+Mosaic.corrected Classical.choice, Quot.sound, propext
+Mosaic.downCard Classical.choice, Quot.sound, propext
+Mosaic.eastCard Classical.choice, Quot.sound, propext
+Mosaic.narrowCount Classical.choice, Quot.sound, propext
+Mosaic.northCard Classical.choice, Quot.sound, propext
+Mosaic.partition Classical.choice, Quot.sound, propext
+Mosaic.reciprocal Classical.choice, Quot.sound, propext
+Mosaic.wedgeFresh Classical.choice, Quot.sound, propext
+Mosaic.wedgeNoCross Classical.choice, Quot.sound, propext
+Mosaic.wideCount Classical.choice, Quot.sound, propext
+Shell.checked Classical.choice, Quot.sound, propext
+Single.classify Classical.choice, Quot.sound, propext
+Single.count Classical.choice, Quot.sound, propext
+Toothpicks.A194271 Classical.choice, Quot.sound, propext
+Toothpicks.both Classical.choice, Quot.sound, propext
+Toothpicks.dyadic Classical.choice, Quot.sound, propext
+Toothpicks.exposed Classical.choice, Quot.sound, propext
+Toothpicks.same_count Classical.choice, Quot.sound, propext
+All required axiom reports passed.
