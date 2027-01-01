@@ -8,7 +8,9 @@ import verify
 
 with redirect_stdout(StringIO()):
     power, formula, both = [verify.scan(t) for t in ('A194271', 'Identity', 'Both')]
-assert [len(x[0]) for x in (power, formula, both)] == [22, 20, 34]
+assert [len(x[0]) for x in (power, formula, both)] == [23, 20, 35]
+assert all('ShellFrontier' in power[0][name] for name in ('Shell12', 'Shell2', 'Shell3'))
+assert 'ShellFrontier' not in formula[0]
 assert [len(x[2]) for x in (power, formula, both)] == [7, 14, 20]
 assert power[0].keys() | formula[0].keys() | {'Both'} == both[0].keys()
 assert 'Identity' not in power[0] and 'Shell' not in formula[0]

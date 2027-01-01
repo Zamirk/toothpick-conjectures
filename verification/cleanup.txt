@@ -2,52 +2,55 @@ Lean verification of both toothpick results
 
 Lean (version 4.33.1, arm64-apple-darwin24.6.0, commit 819816b2e0a3bf405af45ae5c7af2491d8f5bee6, Release)
 Mathlib v4.33.1
-Baseline commit 501a85107d93cad08c81a89a4a47397cf4311081
-SHA-256 of Proofs/SHA256SUMS  26d72e403c4c11ba3a0f1f2a6eac49af748b05502832c0e4da06d9ac7f01d603
+Baseline commit 15472be62cb849e691337ef71921610987adb2cb
+SHA-256 of Proofs/SHA256SUMS  24eb3be854bb6626140f1ac8fd6ffb2a17975f9b744d9c78adc0b16009b97e0d
 
-The 34 proof files contain 56,658 lines. Three auxiliary Lean checks add 55.
-Five sections replace 310 repeated pairs of resource settings. Expanding
-those sections reproduces the previous five files byte for byte. All other
-Lean sources, including the growth rules and theorem statements, are unchanged.
+The 35 proof files contain 54,538 lines. Three auxiliary Lean checks add 55.
+Compared with the baseline, 896 lines were removed by simplifying redundant
+sections. Sharing grid definitions and identical frontier lemmas saved a
+further 1,224 lines. The two conjecture statements and growth rules are
+unchanged. All 165 scoped input theorems are represented by 98 distinct
+theorem blocks in ShellFrontier. Each retained block matches its source.
 
 Run ./verify to rebuild the proofs. This local run used ./verify --offline
 with preinstalled Lean and Mathlib. It compiled every project module from
 source in an empty directory and replayed each one with leanchecker -v.
 
-[1/34] Replayed Common (0 warnings)
-[2/34] Replayed Base (0 warnings)
-[3/34] Replayed Plus (0 warnings)
-[4/34] Replayed PlusTwo (0 warnings)
-[5/34] Replayed Single (0 warnings)
-[6/34] Replayed Walls (0 warnings)
-[7/34] Replayed WedRules (0 warnings)
-[8/34] Replayed WedRegion (0 warnings)
-[9/34] Replayed Holes (0 warnings)
-[10/34] Replayed Transfer (0 warnings)
-[11/34] Replayed Count (0 warnings)
-[12/34] Replayed Actual (0 warnings)
-[13/34] Replayed ShellGoal (0 warnings)
-[14/34] Replayed ShellR (9 warnings)
-[15/34] Replayed Shell4 (81 warnings)
-[16/34] Replayed Shell2 (59 warnings)
-[17/34] Replayed Shell3 (80 warnings)
-[18/34] Replayed ShellRR (6 warnings)
-[19/34] Replayed Shell11 (132 warnings)
-[20/34] Replayed Shell12 (111 warnings)
-[21/34] Replayed Shell13 (0 warnings)
-[22/34] Replayed Dyadic (0 warnings)
-[23/34] Replayed Pieces (0 warnings)
-[24/34] Replayed ChartCounts (0 warnings)
-[25/34] Replayed Reciprocal (0 warnings)
-[26/34] Replayed Wedges (0 warnings)
-[27/34] Replayed WedFresh (0 warnings)
-[28/34] Replayed Regions (0 warnings)
-[29/34] Replayed Partition (0 warnings)
-[30/34] Replayed Seams (0 warnings)
-[31/34] Replayed Identity (0 warnings)
-[32/34] Replayed Shell (0 warnings)
-[33/34] Replayed A194271 (0 warnings)
-[34/34] Replayed Both (0 warnings)
+[1/35] Replayed Common (0 warnings)
+[2/35] Replayed ShellFrontier (0 warnings)
+[3/35] Replayed Base (0 warnings)
+[4/35] Replayed Plus (0 warnings)
+[5/35] Replayed PlusTwo (0 warnings)
+[6/35] Replayed Single (0 warnings)
+[7/35] Replayed Walls (0 warnings)
+[8/35] Replayed WedRules (0 warnings)
+[9/35] Replayed WedRegion (0 warnings)
+[10/35] Replayed Holes (0 warnings)
+[11/35] Replayed Transfer (0 warnings)
+[12/35] Replayed Count (0 warnings)
+[13/35] Replayed Actual (0 warnings)
+[14/35] Replayed ShellGoal (0 warnings)
+[15/35] Replayed ShellR (9 warnings)
+[16/35] Replayed Shell4 (81 warnings)
+[17/35] Replayed Shell2 (59 warnings)
+[18/35] Replayed Shell3 (80 warnings)
+[19/35] Replayed ShellRR (6 warnings)
+[20/35] Replayed Shell11 (132 warnings)
+[21/35] Replayed Shell12 (111 warnings)
+[22/35] Replayed Shell13 (0 warnings)
+[23/35] Replayed Dyadic (0 warnings)
+[24/35] Replayed Pieces (0 warnings)
+[25/35] Replayed ChartCounts (0 warnings)
+[26/35] Replayed Reciprocal (0 warnings)
+[27/35] Replayed Wedges (0 warnings)
+[28/35] Replayed WedFresh (0 warnings)
+[29/35] Replayed Regions (0 warnings)
+[30/35] Replayed Partition (0 warnings)
+[31/35] Replayed Seams (0 warnings)
+[32/35] Replayed Identity (0 warnings)
+[33/35] Replayed Shell (0 warnings)
+[34/35] Replayed A194271 (0 warnings)
+[35/35] Replayed Both (0 warnings)
 
 theorem Toothpicks.both : (∀ (k : ℕ), 3 ≤ k → Toothpicks.a (2 ^ k + 2) = 32) ∧
   ∀ (n : ℕ),

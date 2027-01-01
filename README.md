@@ -80,7 +80,7 @@ From round 4 onward, **eight boundaries each share two edges**. Each orange edge
 
 ## Walk through the proof
 
-Open [explorer/proof.html](explorer/proof.html) in a browser from a local copy. Both interactive pages run offline. On GitHub, use **Code → Download ZIP** and unzip the folder first.
+**[Download the project ZIP](https://github.com/Zamirk/toothpick-conjectures/archive/refs/heads/main.zip)**, unzip it and open `explorer/proof.html` in your browser. Both interactive pages run offline. Keep the files together in the extracted folder.
 
 1. Choose **8**. Find the four fresh tips in the right quarter of round 9.
 2. Select **Earlier plus** and drag the slider. All 71 highlighted edges fit. Repeat with **Later plus** for another region of 29 edges.
@@ -90,7 +90,7 @@ Switch to **16** or **32** to try larger examples. Each step has an expandable e
 
 ## Try the explorer
 
-Open [explorer/index.html](explorer/index.html) or select **Growth explorer** in the walkthrough.
+**[Download the project ZIP](https://github.com/Zamirk/toothpick-conjectures/archive/refs/heads/main.zip)**, unzip it and open `explorer/index.html` in your browser. If you already have the walkthrough open, select **Growth explorer**.
 
 1. Step from **17 to 18 to 19**. Watch the teal dots change from 16 in the round 18 picture to 24 in round 19.
 2. Select **Eight wedges** at round **13**. Choose **Counted twice** to isolate the 16 shared edges.
@@ -111,8 +111,8 @@ The explorer computes the geometry through round 130. [How we went from those ex
 From the repository root with Bash, Git, Python 3.10+ and [elan](https://github.com/leanprover/elan) installed, run the joint check or choose one proof.
 
 ```sh
-./verify             # Both theorems together · 34 modules
-./verify --power     # Question 1 · 32 new edges · 22 modules
+./verify             # Both theorems together · 35 modules
+./verify --power     # Question 1 · 32 new edges · 23 modules
 ./verify --formula   # Question 2 · all rounds from 3 · 20 modules
 ```
 

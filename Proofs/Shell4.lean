@@ -841,7 +841,6 @@ def Blocked (S:Finset Edge) (e:Edge):Prop := isDiag e=true ∧ oppDiag e∈S
 end Grid.Room
 end
 end
-section
 namespace Grid.Room
 namespace FencesFacts
 end FencesFacts
@@ -857,8 +856,7 @@ lemma histories {i j:ℕ} (time : i≤j) : structureAt i ⊆ structureAt j := by
   | succ j _ ih => exact ih.trans (nextContains j)
 def Adjacent (p w:Point):Prop := -1≤p.1-w.1 ∧ p.1-w.1≤1 ∧ -1≤p.2-w.2 ∧ p.2-w.2≤1
 end Grid.Room
-end
-section
+
 namespace Grid.Room
 open Src.Seed Src.Rim
 def pascal:ℕ → ℤ → ZMod 2 :=
@@ -888,15 +886,13 @@ lemma fullPascal (k:ℕ) (y:ℤ) :
     have pp'':(y-H+H-1)%2=(y-1)%2 := by rw [sub_add_cancel]
     split_ifs <;> first | decide | (simp only [supported,pp,pp',pp''] at *; omega)
 end Grid.Room
-end
-section
+
 namespace Grid.Room
 open Src.Seed Src.Rim
 def tips (n:ℕ):Finset Point :=
   ((vertices (structureAt n)) \ (vertices (structureAt (n-1)))).filter fun p => (neighbors (structureAt n) p).card=1
 end Grid.Room
-end
-section
+
 namespace Grid.Room
 open Src.Seed Src.Rim
 lemma occupiedMono {s t:ℕ} (le : s ≤ t) : vertices (structureAt s) ⊆ vertices (structureAt t) := by
@@ -904,23 +900,20 @@ lemma occupiedMono {s t:ℕ} (le : s ≤ t) : vertices (structureAt s) ⊆ verti
   obtain ⟨e,edge,h⟩ := Finset.mem_biUnion.mp hp
   exact Finset.mem_biUnion.mpr ⟨e,histories le edge,h⟩
 end Grid.Room
-end
-section
+
 namespace Grid.Room
 open Src.Seed Src.Rim
 def branches (p u:Point):Finset Edge :=
   (branchDirs (p.1-u.1,p.2-u.2)).toFinset.image fun b => mkEdge p (p.1+b.1,p.2+b.2)
 end Grid.Room
-end
-section
+
 namespace Grid.Room
 open Src.Seed Src.Rim
 def launches (n:ℕ) (p q:Point):Prop :=
   (neighbors (structureAt n) p).card=1 ∧ ∃ u∈neighbors (structureAt n) p,
     ∃ b∈branchDirs (p.1-u.1,p.2-u.2), (p.1+b.1,p.2+b.2)=q
 end Grid.Room
-end
-section
+
 namespace Grid.Room.Diamond
 namespace DiamondFrontFacts
 end DiamondFrontFacts
@@ -939,8 +932,7 @@ lemma scaledAt (b m:ℕ) (z:ℤ) :
     rw [show (2:ℤ)^b*z-2^b=(2:ℤ)^b*(z-1) by ring,show (2:ℤ)^b*z+2^b=(2:ℤ)^b*(z+1) by ring,ih,ih]
     rfl
 end Grid.Room.Diamond
-end
-section
+
 namespace Grid.Room.Prim
 namespace PascalCellsFacts
 end PascalCellsFacts
@@ -1006,8 +998,7 @@ lemma stripe (h m p:ℕ) : cell p ((2*m+1)*2^h)=
     simp only [Nat.div_div_eq_div_mul]
     rw [Nat.mul_comm 2 (2^h),show 2*(2^h*2)=2^h*2*2 by ring]
 end Grid.Room.Prim
-end
-section
+
 namespace Grid.Room.Prim
 namespace PascalBlocksFacts
 end PascalBlocksFacts
@@ -1059,8 +1050,7 @@ lemma rearRow (h u v i j:ℕ) (row : i+j+1=2^h) :
     omega
   rw [full,mul_one]
 end Grid.Room.Prim
-end
-section
+
 namespace Grid.Room.Prim
 namespace LipsFacts
 end LipsFacts
@@ -1124,8 +1114,7 @@ lemma locate {p q:ℕ} (pos : 0<p) (interior : 0<q) (lit : cell p q≠0)
   · change cell (p/H/2) m≠0
     rw [Nat.div_div_eq_div_mul]; exact seed
 end Grid.Room.Prim
-end
-section
+
 namespace Grid.Room.Prim
 namespace JetAddressFacts
 end JetAddressFacts
@@ -1212,8 +1201,7 @@ lemma finishesBy {p q k:ℕ} (c:Lip p q) (before : p+q<2^k) :
   have e : c.start+c.half=(c.u+c.v+1)*(2*c.half) := by dsimp [Lip.start]; ring
   rwa [e]
 end Grid.Room.Prim
-end
-section
+
 namespace Grid.Room.Prim
 open Src.Seed Src.Rim
 def sideInside (M:ℤ) (p:Point):Prop :=
@@ -1251,8 +1239,7 @@ lemma sideBarrier {M:ℤ} {p q:Point} (even:M%2=0) (inside : sideInside M q)
         refine ⟨by omega,by omega,Or.inr (Or.inr ?_)⟩
         omega
 end Grid.Room.Prim
-end
-section
+
 namespace Grid.Room.Prim
 namespace SideRowsFacts
 end SideRowsFacts
@@ -1317,8 +1304,7 @@ lemma rearLives (s:Seed) (z:ℤ) (low : 0<z) (high : z<2*s.H) (odd : z%2=1) :
   rw [rt,ry] at val
   exact val ▸ s.alive
 end Grid.Room.Prim
-end
-section
+
 namespace Grid.Room.Prim
 namespace SideEdgesFacts
 end SideEdgesFacts
@@ -1372,8 +1358,7 @@ lemma sideDiagonalPlaced (s:Seed) {a b:Point} (segment : sideDiagonal (2*s.H) a 
       · change y=(x-1)/2 at lo; change Y=x/2 at top; omega
       · change y=2*(s.H:ℤ)-(x-1)/2 at lo; change Y=2*(s.H:ℤ)-x/2 at top; omega
 end Grid.Room.Prim
-end
-section
+
 namespace Grid.Room.Prim
 open Src.Seed Src.Rim
 lemma sideOtherCorners {M:ℤ} {p q:Point} (even:M%2=0) (inside : sideInside M q)
@@ -1396,8 +1381,7 @@ lemma sideOtherCorners {M:ℤ} {p q:Point} (even:M%2=0) (inside : sideInside M q
   · exact f p
   · exact b p
 end Grid.Room.Prim
-end
-section
+
 namespace Grid.Room.Prim
 open Src.Seed Src.Rim
 def obInside (H:ℤ) (p:Point):Prop :=
@@ -1427,8 +1411,7 @@ lemma obBarrier {H:ℤ} {p q:Point} (hp : 0<H) (inside : obInside H q)
       · left; omega
       · right; refine ⟨by omega,by omega,Or.inr (Or.inr ?_)⟩; omega
 end Grid.Room.Prim
-end
-section
+
 namespace Grid.Room.Prim
 namespace SideVerticesFacts
 end SideVerticesFacts
@@ -1484,8 +1467,7 @@ lemma sideVertexBorn (s:Seed) {p:Point} (wall : sideVertex (2*s.H) p) :
       have occ := columnOccupied (n:=n) (by omega) hot
       exact ⟨n,nclock,by rw [nclock] at occ; exact occ⟩
 end Grid.Room.Prim
-end
-section
+
 namespace Grid.Room.Run
 open Src.Seed
 structure Script where
@@ -1569,8 +1551,7 @@ lemma memArrivals {s:Script} {earlier added:Finset Edge} {p u:Point} :
   · rintro ⟨old,ok,one,mem⟩
     exact ⟨p,⟨⟨(Src.Rim.vertex_iff _ _).mpr ⟨u,mem⟩,old⟩,ok,one⟩,u,mem,rfl,rfl⟩
 end Grid.Room.Run
-end
-section
+
 namespace Grid.Room.Run.Axis
 namespace AxialEnvelopeFacts
 end AxialEnvelopeFacts
@@ -1661,8 +1642,7 @@ lemma allTips (h:ℕ) (c:ℤ) (t:ℕ) :
     · exact ⟨hp ▸ a,by simpa [hp,hu] using hd⟩
     · exact ⟨hp ▸ b,by simpa [hp,hu,neg_sub] using reverseHeading hd⟩
 end Grid.Room.Run.Axis
-end
-section
+
 namespace Grid.Room.Run.Axis
 open Src.Seed Src.Rim
 lemma bothVertices {F:Finset Edge} {p q} (he : mkEdge p q∈F) :
@@ -1683,15 +1663,13 @@ lemma liveOld {s:Script} (empty : s.seeds=∅) {t:ℕ} {p u}
     obtain ⟨ed,he,ep⟩:=(neighbor_iff _ _ _).mp nbr
     exact ⟨u,(neighbor_iff _ _ _).mpr ⟨ed,Finset.mem_union_right _ he,ep⟩⟩
 end Grid.Room.Run.Axis
-end
-section
+
 namespace Grid.Room.Run.Axis
 open Src.Seed Src.Rim
 def northPlace (s:Prim.Seed) (p:Point):Point :=
   (1+s.y+p.2,2*(s.r:ℤ)-4+p.1)
 end Grid.Room.Run.Axis
-end
-section
+
 namespace Grid.Room.Run.Axis
 open Src.Seed Src.Rim
 lemma edgePersists (s:Script) {a b:ℕ} (h : a≤b) :
@@ -1710,8 +1688,7 @@ lemma atMostBirth {s:Script} {a t:ℕ} {p u:Point}
   | zero => omega
   | succ t => by_contra bad; exact (memArrivals.mp live).1 (sitePersists s (by omega : a≤t) seen)
 end Grid.Room.Run.Axis
-end
-section
+
 namespace Grid.Room.Oblique
 open Src.Seed Src.Rim
 def axialWave:ℕ → ℤ → ZMod 2
@@ -1737,14 +1714,12 @@ lemma axialNoEntry (H:ℤ) (p q:Point) (outside : vRank H p≤2)
   unfold Adjacent at adj
   omega
 end Grid.Room.Oblique
-end
-section
+
 namespace Grid.Room.Oblique
 open Src.Seed Src.Rim
 def fromRoom (L:ℤ) (p:Point):Point := (p.1,L+1-p.2)
 end Grid.Room.Oblique
-end
-section
+
 namespace Grid.Room.Run
 open Src.Seed Src.Rim
 def withCuts (wall:Finset Edge) (jets:ℕ → Finset (Point × Point))
@@ -1783,8 +1758,7 @@ lemma noReturnOfNoJets {s:Script} {t:ℕ} (empty:(run s t).live=∅)
     have beyond := stop (n+1) (by omega)
     simp [run,advance,accepted,free,offers,ih,beyond,arrivals,vertices]
 end Grid.Room.Run
-end
-section
+
 namespace Grid.Room.Run.Oblique
 namespace ObliquePropagationFacts
 end ObliquePropagationFacts
@@ -1899,8 +1873,7 @@ lemma runInvariant {H:ℕ} {s:Script} (fam:ObFamily H s) (t:ℕ) :
       · refine ⟨(endpoints (es ▸ newsub added)).1,forwardClock early ?_,ph,co⟩
         have h:=ph.1; unfold Adjacent at *; omega
 end Grid.Room.Run.Oblique
-end
-section
+
 namespace Grid.Room.Run.Oblique
 open Src.Seed Src.Rim
 lemma frontOld {H:ℕ} {s:Script} (fam:ObFamily H s) {t:ℕ} {e:Edge}
@@ -1968,8 +1941,7 @@ lemma acceptance {H:ℕ} {s:Script} (fam:ObFamily H s) {t:ℕ} {e:Edge} :
     rintro ⟨diag,opp⟩
     exact noCross fam offer diag (Finset.mem_filter.mp opp).1
 end Grid.Room.Run.Oblique
-end
-section
+
 namespace Grid.Room.Run.Oblique
 namespace ObliqueBirthFacts
 end ObliqueBirthFacts
@@ -2085,8 +2057,7 @@ lemma cardinalTick {H:ℕ} {s:Script} (fam:ObFamily H s) {t:ℕ} {y:ℤ}
       rcases mk_cases p q with e|e <;> rw [e] <;> simp
     exact left ((frontEmpty fam beyond).mp ep)
 end Grid.Room.Run.Oblique
-end
-section
+
 namespace Grid.Room.Run.Oblique
 namespace ObliqueDiagonalFacts
 end ObliqueDiagonalFacts
@@ -2178,8 +2149,7 @@ lemma diagonalTick {H:ℕ} {s:Script} (fam:ObFamily H s) {t:ℕ} (y:ℤ)
     rw [a,b]
   · tauto
 end Grid.Room.Run.Oblique
-end
-section
+
 namespace Grid.Room.Run.Oblique
 namespace ObliqueBandFacts
 end ObliqueBandFacts
@@ -2275,8 +2245,7 @@ lemma jetIff {H t:ℕ} {y z:ℤ} (high:(t:ℤ)+1<y)
       · exact Prod.ext ux (by omega)
       · exact Prod.ext (by dsimp [v];omega) (by dsimp [v]; omega)
 end Grid.Room.Run.Oblique
-end
-section
+
 namespace Grid.Room.Run.Oblique
 namespace ObliqueFaceFacts
 end ObliqueFaceFacts
@@ -2408,8 +2377,7 @@ lemma physicalFace (H:ℕ) (rear:Finset Edge) (A:ℤ → Bool)
       · rintro ⟨u,live⟩; exact (capped (memArrivals.mp live).2.1).elim
       · rintro ⟨ok,_⟩; exact (capped ok).elim
 end Grid.Room.Run.Oblique
-end
-section
+
 namespace Grid.Room.Run.Oblique
 namespace ObliquePortraitFacts
 end ObliquePortraitFacts
@@ -2514,8 +2482,7 @@ lemma physicalRecord {H r:ℕ} (rear:Finset Edge) (A:ℤ → Bool)
       · exact conflict _ _ (b ▸ cs.2) (a ▸ prev)
     exact need ▸ live
 end Grid.Room.Run.Oblique
-end
-section
+
 namespace Grid.Room.Run.Oblique
 namespace ObliqueFlightFacts
 end ObliqueFlightFacts
@@ -2610,8 +2577,7 @@ lemma bothDiagonals {H r:ℕ} (rear:Finset Edge) (A:ℤ → Bool)
     change mkEdge p (p.1+(q.1-p.1),p.2+(q.2-p.2))=mkEdge p q
     congr 1; apply Prod.ext <;> dsimp <;> omega
 end Grid.Room.Run.Oblique
-end
-section
+
 namespace Grid.Room.Run.Oblique
 open Src.Seed Src.Rim
 open Grid.Room.Prim
@@ -2662,8 +2628,7 @@ lemma wallBorn {H:ℕ} (rear:Finset Edge) (A:ℤ → Bool)
         rw [show s.y+y=s.y+2*(s.H:ℤ)-d by omega];exact bits.2
     · rcases roof with ⟨l,r⟩|⟨l,r⟩ <;> dsimp at l r <;> omega
 end Grid.Room.Run.Oblique
-end
-section
+
 namespace Grid.Room.Run.Oblique
 namespace ObliqueFenceFacts
 end ObliqueFenceFacts
@@ -2739,8 +2704,7 @@ lemma retainedOrRim {H:ℕ} (rear:Finset Edge) (A:ℤ → Bool)
     apply @away t
     rw [opp_mk,mk_swap];exact hit
 end Grid.Room.Run.Oblique
-end
-section
+
 namespace Grid.Room.Run.Axis
 open Src.Seed Src.Rim
 lemma liveInsideCap {h t:ℕ} {c:ℤ} {p u:Point}
@@ -2749,15 +2713,13 @@ lemma liveInsideCap {h t:ℕ} {c:ℤ} {p u:Point}
   | zero => simp [run,initial,oneSide] at live
   | succ t => simpa only [oneSide,insideCap,decide_eq_true_eq] using (memArrivals.mp live).2.1
 end Grid.Room.Run.Axis
-end
-section
+
 namespace Grid.Room.Run.Axis
 open Src.Seed Src.Rim Prim
 def slantPlace (s:Seed) (p:Point):Point :=
   (2*(s.U:ℤ)+s.V+s.H+2+p.1,(s.U:ℤ)+2*s.V+s.H+p.2)
 end Grid.Room.Run.Axis
-end
-section
+
 namespace Grid.Room.Run.Horizontal
 namespace HorizontalFacts
 end HorizontalFacts
@@ -2876,8 +2838,7 @@ lemma runSym {H:ℤ} {s:Script} (g:Symmetric H s) (t:ℕ) :
       change (point H p,point H u)∈arrivals s z.edges a ↔ (p,u)∈arrivals s z.edges a
       rw [memArrivals,memArrivals,vertex ih.1,g.allowed,degree added,star added]
 end Grid.Room.Run.Horizontal
-end
-section
+
 namespace Grid.Room.Run.Mirror
 namespace MirrorCoreFacts
 end MirrorCoreFacts
@@ -3090,8 +3051,7 @@ lemma axisSterile {s:Script} (h:Symmetric s) (c:CleanScript s)
     have hit : mkEdge p u∈add := (neighbor_mk paired.canon _ _).mp (ww ▸ Finset.mem_singleton.mpr mem)
     exact noLineOffers ih (noAxisJets _) _ _ equal (congrArg Prod.snd same) (acceptedOffer hit)
 end Grid.Room.Run.Mirror
-end
-section
+
 namespace Grid.Room.Run.Mirror
 namespace MirrorHalfFacts
 end MirrorHalfFacts
@@ -3245,8 +3205,7 @@ lemma exactHalf {s:Script} (h:Symmetric s) (c:CleanScript s)
         simp [half,pos,g]
       · simp [half,pos]
 end Grid.Room.Run.Mirror
-end
-section
+
 namespace Grid.Room.Run.Horizontal
 namespace HorizontalHalfFacts
 end HorizontalHalfFacts
@@ -3351,8 +3310,7 @@ lemma exactHalf {H:ℤ} {s:Script} (symm:Symmetric H s) (seed:NoAxis H s.seeds)
         rw [vertex_iff,vertex_iff,old,new']; simp [half,pos,g]
       · simp [half,pos]
 end Grid.Room.Run.Horizontal
-end
-section
+
 namespace Grid.Room.Run.Horizontal
 namespace HorizontalOrdinaryFacts
 end HorizontalOrdinaryFacts
@@ -3471,8 +3429,7 @@ lemma standardFits (H t:ℕ) {rear:Finset Edge} (back:Edges H rear) :
   exactHalf (standardSym H back) (by simp [NoAxis,standard]) (fun k => (jetFacts H k).1)
     (by simp [Mirror.ShortLive,standard]) (fun k => (jetFacts H k).2) t
 end Grid.Room.Run.Horizontal
-end
-section
+
 namespace Grid.Room.Prim
 namespace RoomClosureFacts
 end RoomClosureFacts
@@ -3490,14 +3447,12 @@ lemma sideFrontAtBirth (s:Seed) {p:Point} {t:ℕ}
   have lower := (vertex_bound (mem_freshLeaves.mp hot).1).1
   omega
 end Grid.Room.Prim
-end
-section
+
 namespace Grid.Room.Prim
 open Src.Seed Src.Rim
 def Seed.start (s:Seed) := 2*s.r-1
 end Grid.Room.Prim
-end
-section
+
 namespace Grid.Room.Prim
 open Src.Seed Src.Rim Run
 def nativeState (t:ℕ):State where
@@ -3510,8 +3465,7 @@ lemma nativeLive {t:ℕ} {p u:Point}:(p,u)∈(nativeState t).live ↔
   · rintro ⟨v,hot,w,inc,rfl,rfl⟩; exact ⟨hot,inc⟩
   · rintro ⟨hot,inc⟩; exact ⟨p,hot,u,inc,rfl,rfl⟩
 end Grid.Room.Prim
-end
-section
+
 namespace Grid.Room.Prim
 namespace AxialEntryFacts
 end AxialEntryFacts
@@ -3599,8 +3553,7 @@ lemma sideEntry (s:Seed) {t:ℕ} {p w:Point} (wall : sideVertex (2*s.H) p)
   simp only [Run.axialJets,if_pos cond,Finset.mem_insert,Finset.mem_singleton,Prod.mk.injEq]
   omega
 end Grid.Room.Prim
-end
-section
+
 namespace Grid.Room.Run.AcceptedReplay
 namespace AcceptedReplayFacts
 end AcceptedReplayFacts
@@ -3715,8 +3668,7 @@ lemma runFits {I T} (a b:Script) (start:ℕ)
   | zero => simpa using initial
   | succ t ih => exact step ih (data t)
 end Grid.Room.Run.AcceptedReplay
-end
-section
+
 namespace Grid.Room.Prim
 open Src.Seed Src.Rim Run
 lemma sideRoofNative (s:Seed) (i:ℕ) (hi : i<2*s.H) (upper:Bool) :
@@ -3780,8 +3732,7 @@ lemma obWallDiag {H:ℕ} {p q:Point} (h : obDiagonal H p q) :
     exact ⟨y.toNat,Finset.mem_range.mpr (by omega),Finset.mem_insert.mpr (Or.inr
       (Finset.mem_singleton.mpr (by congr 1 <;> apply Prod.ext <;> dsimp [obLip,Prod.swap] <;> omega)))⟩
 end Grid.Room.Prim
-end
-section
+
 namespace Grid.Room.Prim
 namespace WallEvidenceFacts
 end WallEvidenceFacts
@@ -3896,8 +3847,7 @@ lemma obStaticSite {H:ℕ} (hp : 0<H) {p:Point} (on : obVertex H p) :
     | convert hold false using 1; apply Prod.ext <;> dsimp [obLip,obRim,Prod.swap] at * <;> omega
     | convert hold true using 1; apply Prod.ext <;> dsimp [obLip,obRim,Prod.swap] at * <;> omega
 end Grid.Room.Prim
-end
-section
+
 namespace Grid.Room.Run.Oblique
 namespace AxialCageFacts
 end AxialCageFacts
@@ -3983,8 +3933,7 @@ lemma capturedAxial (h:ℕ) (hp : 0<h) (M:Point→Bool) (t:ℕ) :
       obtain ⟨rfl,rfl⟩:=endpoints eq (old a rim)
       exact ⟨inner,allowed,by dsimp [Adjacent] at near ⊢;omega,diff.symm⟩
 end Grid.Room.Run.Oblique
-end
-section
+
 namespace Grid.Room.Run.Axis
 open Src.Seed Src.Rim Prim
 def northMask (s:Seed) (c:ℤ) (p:Point):Bool :=
@@ -3995,8 +3944,7 @@ def northChild (s:Seed) (c:ℤ):Script :=
 def slantChild (s:Seed) (c:ℤ):Script :=
   withCuts (oblique s.H).walls (obJets s.H) (slantMask s c)
 end Grid.Room.Run.Axis
-end
-section
+
 namespace Grid.Room.Run.AcceptedReplay
 open Src.Seed Src.Rim
 def Direct (I admitted:Point → Prop) (e:Edge):Prop :=
@@ -4028,8 +3976,7 @@ lemma watchArrival {I admitted W e p} (inside:I p)
   · exact Or.inl (e ▸ inside)
   · exact Or.inr (e ▸ inside)
 end Grid.Room.Run.AcceptedReplay
-end
-section
+
 namespace Grid.Room.Run.Oblique
 namespace AxialEmitterFacts
 end AxialEmitterFacts
@@ -4069,8 +4016,7 @@ lemma axialEmitter {h t:ℕ} (M:Point→Bool) (hp : 0<h) {e}
     obtain ⟨e,wall,site⟩:=Finset.mem_biUnion.mp (sideStaticSite hp rim)
     exact ⟨p,q,eq,Finset.mem_biUnion.mpr ⟨e,walls t wall,site⟩,allowed⟩
 end Grid.Room.Run.Oblique
-end
-section
+
 namespace Grid.Room.Run.Oblique
 open Src.Seed Src.Rim
 open Grid.Room.Prim
@@ -4095,8 +4041,7 @@ lemma axialWallShape {h:ℕ} {e:Edge}
     · exact on false first
     · exact on true (Finset.mem_singleton.mp last)
 end Grid.Room.Run.Oblique
-end
-section
+
 namespace Grid.Room.Run.Oblique
 namespace ObliqueVerticesNowFacts
 end ObliqueVerticesNowFacts
@@ -4172,8 +4117,7 @@ lemma rimBorn {H:ℕ} (rear:Finset Edge) (A:ℤ → Bool)
       · rw [show y=(d:ℤ) by omega];exact alive.1
       · rw [show s.y+y=s.y+2*(s.H:ℤ)-d by omega];exact alive.2
 end Grid.Room.Run.Oblique
-end
-section
+
 namespace Grid.Room.Run.Oblique
 namespace ObliqueTrappingFacts
 end ObliqueTrappingFacts
@@ -4185,8 +4129,7 @@ private lemma ObliqueTrappingFacts.monotone (s:Script) {a b:ℕ} (le : a≤b):(r
   | base => exact fun _ h=>h
   | succ n _ ih=>exact ih.trans Finset.subset_union_left
 end Grid.Room.Run.Oblique
-end
-section
+
 namespace Grid.Room.Run.Oblique
 open Src.Seed Src.Rim
 open Grid.Room.Prim
@@ -4243,8 +4186,7 @@ lemma sourceOfFresh {H t:ℕ} (rear:Finset Edge) (A:ℤ → Bool) {p u}
   · exact ⟨withinRegion,source⟩
   · exact (new old).elim
 end Grid.Room.Run.Oblique
-end
-section
+
 namespace Grid.Room.Run.Oblique
 namespace ObliqueSocketFacts
 end ObliqueSocketFacts
@@ -4300,8 +4242,7 @@ lemma everyTangent {H k r:ℕ} (rear:Finset Edge) (A:ℤ → Bool)
     · right; apply encode (b:=1) (Or.inl rfl) early clock _ c
       simpa [v] using whereAt
 end Grid.Room.Run.Oblique
-end
-section
+
 namespace Grid.Room.Run.Oblique
 namespace ObliqueWingFenceFacts
 end ObliqueWingFenceFacts
@@ -4358,8 +4299,7 @@ lemma wingRetains {H:ℕ} (rear:Finset Edge) (A:ℤ → Bool)
   rw [opp_mk,mk_swap]
   convert wall using 2 <;> apply Prod.ext <;> dsimp [fromRoom] <;> omega
 end Grid.Room.Run.Oblique
-end
-section
+
 namespace Grid.Room.Run.Oblique
 namespace ObliqueWingRimFacts
 end ObliqueWingRimFacts
@@ -4392,8 +4332,7 @@ lemma lipMarked {H:ℕ} (rear:Finset Edge) (A:ℤ→Bool)
     (tm ▸ allowed.2) (w ▸ westBit _)
   rwa [tm] at got
 end Grid.Room.Run.Oblique
-end
-section
+
 namespace Grid.Room.Run.Oblique
 open Src.Seed Src.Rim
 open Grid.Room.Prim
@@ -4443,8 +4382,7 @@ lemma nativeEnclosure {H:ℕ} (hp : 0<H) (A:ℤ→Bool) (t:ℕ) :
         · exact obWallDiag l
         · rw [mk_swap];exact obWallDiag r
 end Grid.Room.Run.Oblique
-end
-section
+
 namespace Grid.Room.Run.Axis
 open Src.Seed Src.Rim Prim AcceptedReplay
 def slantCut (s:Seed) (c:ℤ):ℤ := c-(3*(s.U:ℤ)+3*(s.V:ℤ)+2*(s.H:ℤ)+2)
@@ -4457,8 +4395,7 @@ lemma slantChildLimited (s:Seed) (c:ℤ) :
   apply Bool.eq_iff_iff.mpr
   simp only [decide_eq_true_eq];dsimp [slantPlace,slantCut];omega
 end Grid.Room.Run.Axis
-end
-section
+
 namespace Grid.Room.Run.Axis
 open Src.Seed Src.Rim Prim
 lemma maskRunEq (a b:Script) (I:Point→Prop)
@@ -4518,8 +4455,7 @@ lemma northLoose (s:Seed) {D:ℕ} (age : s.r≤D) (t:ℕ) :
     have ⟨_,a,_,b⟩:=initialAxialJets nr
     simp [northMask,northEarly,northUncutSum s age _ ⟨a,b⟩]
 end Grid.Room.Run.Axis
-end
-section
+
 namespace Grid.Room.Run.Axis
 namespace HiddenRoofFacts
 end HiddenRoofFacts
@@ -4609,8 +4545,7 @@ lemma oneSideWithRoof (h:ℕ) (c:ℤ) (trim : c≤2*(h:ℤ)-1) (t:ℕ) :
         simp [vertices,Finset.union_biUnion] at below ⊢;tauto
       · simp [gate]
 end Grid.Room.Run.Axis
-end
-section
+
 namespace Grid.Room.Run.Axis
 open Src.Seed Src.Rim Prim
 def northCut (s:Seed) (c:ℤ) := c-3*(s.U:ℤ)-s.V-s.H+3
@@ -4632,8 +4567,7 @@ lemma upperMaskChild (s:Seed) (c:ℤ) (same : s.U=s.V) :
 lemma slantIsCut (s:Seed) (c:ℤ) :
     slantChild s c=obliqueCut s.H (obRear s.H) (slantCut s c) := slantChildLimited s c
 end Grid.Room.Run.Axis
-end
-section
+
 namespace Grid.Room.Run.Horizontal
 namespace UpperHalfFacts
 end UpperHalfFacts
@@ -4738,8 +4672,7 @@ lemma upperLivesInFull {h t:ℕ} {p u:Point} (live:(p,u)∈(run (upperAxial h) t
   have full:=((standardFits h t (rearSym h)).live _ _).mp lower
   exact ((runSym (standardSym h (rearSym h)) t).2 p u).mp full.2
 end Grid.Room.Run.Horizontal
-end
-section
+
 namespace Grid.Room.Run.Axis
 open Src.Seed Src.Rim Prim
 lemma seedGridU (s:Seed) : 2*s.H∣s.U := by
@@ -4747,8 +4680,7 @@ lemma seedGridU (s:Seed) : 2*s.H∣s.U := by
 lemma seedGridV (s:Seed) : 2*s.H∣s.V := by
   refine ⟨s.v,?_⟩;dsimp [Seed.H,Seed.V];rw [pow_succ];ring
 end Grid.Room.Run.Axis
-end
-section
+
 namespace Grid.Room.Run.Axis
 namespace MidpointMasksFacts
 end MidpointMasksFacts
@@ -4791,8 +4723,7 @@ lemma northMidIntoFull (s:Seed) {D t:ℕ} (age : s.r≤D) {p u:Point}
     have inner:=of_decide_eq_true m
     dsimp [sideInside] at v;dsimp [northPlace,Seed.y] at inner;omega
 end Grid.Room.Run.Axis
-end
-section
+
 namespace Grid.Room.Run.Axis
 open Src.Seed Src.Rim Prim
 lemma axialJetsRejected (h:ℕ) (M:Point→Bool)
@@ -4844,8 +4775,7 @@ lemma fullNorth (s:Seed) {c:ℤ} (large : 3*(s.H:ℤ)<northCut s c) {t:ℕ} {p u
   apply northMidIntoFull s (D:=s.r) (by omega)
   rwa [northLoose s (D:=s.r) (Nat.le_refl _) t,←eq]
 end Grid.Room.Run.Axis
-end
-section
+
 namespace Grid.Room.Run.Axis
 namespace RoomCapacityFacts
 end RoomCapacityFacts
@@ -4898,8 +4828,7 @@ lemma obliqueCapacity (H:ℕ) (hp : 0<H) (A:ℤ→Bool) (t:ℕ)
     have fact:=Oblique.nativeEnclosure hp A n p u m
     simp only [box,Finset.mem_product,Finset.mem_Icc];dsimp [obInside] at fact;omega
 end Grid.Room.Run.Axis
-end
-section
+
 namespace Grid.Room.Run.Axis
 open Src.Seed Src.Rim Prim
 lemma obJetBounds {h t:ℕ} {p q:Point} (yes:(p,q)∈obJets h t) :
@@ -4932,8 +4861,7 @@ lemma fullSlantCut (h:ℕ) (hp : 0<h) {c:ℤ} (large : 4*(h:ℤ)≤c) (t:ℕ) :
     exact Oblique.nativeEnclosure hp _ n p u m
   · intro n p u m;rw [←Oblique.noLimit] at m;exact Oblique.nativeEnclosure hp _ n p u m
 end Grid.Room.Run.Axis
-end
-section
+
 namespace Grid.Room.Prim.Shift
 open Src.Seed Src.Rim Run
 def put (o p:Point):Point := (o.1+p.1,o.2+p.2)
@@ -5041,8 +4969,7 @@ lemma runImage (o:Point) (P:Script) (t:ℕ) : run (script o P) t=state o (run P 
       rw [memArrivals,memArrivals,occupied,degree,star]
       simp [script]
 end Grid.Room.Prim.Shift
-end
-section
+
 namespace Grid.Room.Run.CornerReplay
 open Src.Seed Src.Rim
 def visible (I:Point → Prop) (e:Edge):Prop :=
@@ -5057,8 +4984,7 @@ structure Fits (I:Point→Prop) (a b:State):Prop where
   past {e} : visible I e → (e∈a.edges ↔ e∈b.edges)
   live {p u:Point}:I p → ((p,u)∈a.live ↔ (p,u)∈b.live)
 end Grid.Room.Run.CornerReplay
-end
-section
+
 namespace Grid.Room.Run.Horizontal.Hull
 namespace HullGeometryFacts
 end HullGeometryFacts
@@ -5170,8 +5096,7 @@ lemma noExitStraight {H:ℕ} (size : 0<H) {p q:Point} (inner : sideInside (2*H) 
       · rw [mk_swap (q.1,p.2) (p.1,q.2)]; exact sideWallDiag one
       · exact sideWallDiag other
 end Grid.Room.Run.Horizontal.Hull
-end
-section
+
 namespace Grid.Room.Run.Horizontal.Hull
 open Src.Seed Src.Rim Prim Axis
 def rear (H:ℕ) (vee:Bool) := if vee then vRear H else axialRear H
@@ -5237,8 +5162,7 @@ lemma roofBound (H:ℕ) (vee:Bool) (size : 0<H) (t:ℕ) {q u:Point}
   · change sideInside (2*(H:ℤ)) q at d; exact ⟨d.1,d.2.1,d.2.2.2⟩
   · change vInside H q at d; exact ⟨(vertical d).1,(vertical d).2,d.2⟩
 end Grid.Room.Run.Horizontal.Hull
-end
-section
+
 namespace Grid.Room.Run.Horizontal.Forward
 open Src.Seed Src.Rim Axis Prim
 lemma currentSubset (s:Script) (t n:ℕ):(run s t).edges⊆(run s (t+n)).edges := by
@@ -5246,8 +5170,7 @@ lemma currentSubset (s:Script) (t n:ℕ):(run s t).edges⊆(run s (t+n)).edges :
   | zero => exact le_rfl
   | succ n ih => exact ih.trans Finset.subset_union_left
 end Grid.Room.Run.Horizontal.Forward
-end
-section
+
 namespace Grid.Room.Run.Oblique
 open Src.Seed Src.Rim
 open Grid.Room.Prim
@@ -5295,8 +5218,7 @@ lemma localTrajectory (H:ℕ) (s:Seed) (A:ℤ → Bool) (t:ℕ) :
     run (placedPocket H s A) t=Shift.state (childOffset H s) (run (axialPocket H s A) t) :=
   Shift.runImage _ _ _
 end Grid.Room.Run.Oblique
-end
-section
+
 namespace Grid.Room.Run.Mirror
 namespace MirrorObliqueFacts
 end MirrorObliqueFacts
@@ -5407,8 +5329,7 @@ lemma halfOblique (w:ℕ) (P:Point→Bool) (symm:∀ p, P p.swap=P p) (t:ℕ) :
   exact ⟨axisSterile spec clean off (fun n => (inlet n).noLine) t,
     exactHalf spec clean off (fun n => (inlet n).noLine) small (fun n => (inlet n).small) t⟩
 end Grid.Room.Run.Mirror
-end
-section
+
 namespace Grid.Portal
 namespace SmallObliqueFacts
 end SmallObliqueFacts
@@ -5462,23 +5383,20 @@ lemma interstitialSilent (w:ℕ) (width : w≤3) (P:Point→Bool) (symm:∀ p, P
       exact fresh (Finset.mem_biUnion.mpr ⟨a,closed t ae,ap⟩)
     · exact (halfOblique w P symm (t+1)).1 p u m axis
 end Grid.Portal
-end
-section
+
 namespace Grid.Portal.East
 open Src.Seed Src.Rim
 open Grid.Room Grid.Room.Run Grid.Room.Prim
 abbrev room (h:ℕ) (P:Point→Bool) := withCuts (Run.axial h).walls (axialJets h) P
 def upperMask (c:ℤ) (p:Point) := decide (p.1+p.2<c)
 end Grid.Portal.East
-end
-section
+
 namespace Grid.Portal
 open Src.Seed Src.Rim
 open Grid.Room Grid.Room.Run Grid.Room.Prim
 def longitudinal (C:ℤ) (p:Point):Bool := decide (p.1+p.2<C)
 end Grid.Portal
-end
-section
+
 namespace Grid.Room.Run.Oblique
 open Src.Seed Src.Rim
 open Grid.Room.Run.Mirror
@@ -5508,8 +5426,7 @@ lemma freshUpperOrigin {H t:ℕ} (rear:Finset Edge) (A:ℤ → Bool) {p q}
   apply (memArrivals.mp live).1
   rw [flipped];exact (sym.vertex _).mpr prev
 end Grid.Room.Run.Oblique
-end
-section
+
 namespace Grid.Room.Run.Oblique
 namespace ObliqueBirthCoverageFacts
 end ObliqueBirthCoverageFacts
@@ -5549,8 +5466,7 @@ lemma originOfUnoccupied {H t:ℕ} (rear:Finset Edge) (A:ℤ → Bool)
     exact new (swap ▸ (field.vertex _).mpr older)
   · exact (new older).elim
 end Grid.Room.Run.Oblique
-end
-section
+
 namespace Grid.Room.Run.Mirror
 open Src.Seed Src.Rim
 lemma canonicalRear (w:ℕ):Edges (obRear w) := by
@@ -5587,8 +5503,7 @@ lemma cutSymmetric (w:ℕ) (P:Point → Bool) (symm:∀ p, P p.swap = P p) :
   ⟨(canonicalRear w).union (canonicalRoofs w), fun n => ((obliqueInlets w n).keep P symm).edges,
     by intro p u m; simp [cutRoom] at m, symm, by intros; rfl⟩
 end Grid.Room.Run.Mirror
-end
-section
+
 namespace Grid.Room.Run.Oblique
 open Src.Seed Src.Rim
 open Grid.Room.Run.Mirror
@@ -5606,8 +5521,7 @@ lemma mirrorData {H:ℕ} (rear:Finset Edge) (A:ℤ→Bool) (walls:Edges rear) (t
   have start:NoAxis sc.seeds := by intro p u m;simp [sc,limited,withCuts] at m
   exact ⟨(cleanRun spec clean t).edges,axisSterile spec clean start (fun n=>(inlet n).noLine) t⟩
 end Grid.Room.Run.Oblique
-end
-section
+
 namespace Grid.Room.Run.Oblique
 namespace ObliqueWingEntryFacts
 end ObliqueWingEntryFacts
@@ -5616,8 +5530,7 @@ open Src.Seed Src.Rim
 open Grid.Room.Oblique (fromRoom)
 private lemma ObliqueWingEntryFacts.undo (H:ℕ) (p:Point) : fromRoom H (fromRoom H p)=p := by apply Prod.ext <;> dsimp [fromRoom] <;> omega
 end Grid.Room.Run.Oblique
-end
-section
+
 namespace Grid.Room.Run.Oblique
 namespace ObliqueDepartureFacts
 end ObliqueDepartureFacts
@@ -5681,8 +5594,7 @@ lemma frontDeparture {H k t:ℕ} (rear:Finset Edge) (A:ℤ→Bool)
   · left;rw [nextPt];dsimp [inWing,fromRoom];omega
   · right;rw [nextPt];exact addressPocket geom.2.1.symm interior
 end Grid.Room.Run.Oblique
-end
-section
+
 namespace Grid.Room.Run.Oblique
 namespace ObliqueAllWakesFacts
 end ObliqueAllWakesFacts
@@ -5700,8 +5612,7 @@ private lemma ObliqueAllWakesFacts.jetAtFront {H t:ℕ} {p q:Point} (up : p.1<p.
     rcases j with ⟨rfl,rfl⟩|⟨rfl,rfl⟩ <;> dsimp [obLip,Prod.swap] at * <;> omega
   next => simp at j
 end Grid.Room.Run.Oblique
-end
-section
+
 namespace Grid.Room.Run.Oblique
 namespace ObliqueWatchedWallsFacts
 end ObliqueWatchedWallsFacts
@@ -5726,8 +5637,7 @@ lemma noChildWallAt {H:ℕ} {s:Seed} {A:ℤ → Bool} {p e}
   · exact disjoint _ _ inside.2 (edge ▸ (wallEnds hit).1)
   · exact disjoint _ _ inside.2 (edge ▸ (wallEnds hit).2)
 end Grid.Room.Run.Oblique
-end
-section
+
 namespace Grid.Room.Run.Oblique
 open Src.Seed Src.Rim
 open Grid.Room.Prim AcceptedReplay
@@ -5803,8 +5713,7 @@ lemma wideInitiallyVacant {H:ℕ} (rear:Finset Edge) (A:ℤ→Bool)
     dsimp [chart,Seed.r,Seed.y] at above
     omega
 end Grid.Room.Run.Oblique
-end
-section
+
 namespace Grid.Room.Run.Oblique
 namespace ObliqueNativeFrontFacts
 end ObliqueNativeFrontFacts
@@ -5865,8 +5774,7 @@ lemma recordInNative {H t:ℕ} (rear:Finset Edge) (A:ℤ → Bool)
   have b:=(vertex_bound seen).1
   dsimp at b;omega
 end Grid.Room.Run.Oblique
-end
-section
+
 namespace Grid.Room.Run.Oblique
 namespace ObliqueEntryNowFacts
 end ObliqueEntryNowFacts
@@ -5937,8 +5845,7 @@ lemma entrantJet {H t:ℕ} (rear:Finset Edge) (A:ℤ → Bool)
     rwa [dd,de]
   · apply Prod.ext <;> dsimp <;> omega
 end Grid.Room.Run.Oblique
-end
-section
+
 namespace Grid.Room.Run.Oblique
 open Src.Seed Src.Rim
 open Grid.Room.Prim
@@ -5967,8 +5874,7 @@ lemma socketRecord {H d:ℕ} (rear:Finset Edge) (A:ℤ → Bool)
     · rw [show y-b-H-1=s.y+((d-1:ℕ):ℤ) by omega];exact previous.1
     · rw [show y-b-H-1=s.y+2*s.H-((d-1:ℕ):ℤ) by omega];exact previous.2
 end Grid.Room.Run.Oblique
-end
-section
+
 namespace Grid.Room.Run.Oblique
 open Src.Seed Src.Rim
 open Grid.Room.Prim
@@ -6028,8 +5934,7 @@ lemma physicalChildOffer {H k:ℕ} (rear:Finset Edge) (A:ℤ → Bool)
     · apply tell (-1) _ (Or.inr ⟨rfl,?_⟩) _ <;> dsimp [chart,r,d] <;> omega
   next=>simp at socket
 end Grid.Room.Run.Oblique
-end
-section
+
 namespace Grid.Room.Run.Oblique
 namespace ObliqueWatchEntryFacts
 end ObliqueWatchEntryFacts
@@ -6077,8 +5982,7 @@ lemma touchesInterior {H:ℕ} (s:Seed) (A:ℤ → Bool) {p q:Point}
       change sideInside _ p ∨ sideInside _ q ∨ sideDiagonal _ p q ∨ sideDiagonal _ q p at result
       tauto
 end Grid.Room.Run.Oblique
-end
-section
+
 namespace Grid.Room.Run.Oblique
 namespace ObliqueHistoryShapeFacts
 end ObliqueHistoryShapeFacts
@@ -6118,8 +6022,7 @@ lemma shortHistory {H:ℕ} (rear:Finset Edge) (A:ℤ→Bool) (short:Short rear) 
     · obtain ⟨p,q,rfl,_,_,ph,_⟩:=acceptedSource (limitedFamily H rear A) (runInvariant (limitedFamily H rear A) t) added
       exact unitMk (reverseUnit ph.1)
 end Grid.Room.Run.Oblique
-end
-section
+
 namespace Grid.Room.Run.Oblique
 open Src.Seed Src.Rim
 open Grid.Room.Prim AcceptedReplay
@@ -6171,8 +6074,7 @@ lemma localArrivalWatched {H t:ℕ} {s:Seed} {A:ℤ→Bool} {e p}
     · exact ⟨aa,bb ▸ inside.1⟩
     · exact ⟨bb ▸ inside.1,aa⟩
 end Grid.Room.Run.Oblique
-end
-section
+
 namespace Grid.Room.Run.Oblique
 open Src.Seed Src.Rim
 open Grid.Room.Prim AcceptedReplay
@@ -6196,8 +6098,7 @@ lemma outerArrivalWatched {H t:ℕ} (rear:Finset Edge) (A:ℤ→Bool) (sym:Mirro
   · exact each
   · exact each.symm
 end Grid.Room.Run.Oblique
-end
-section
+
 namespace Grid.Room.Run.Oblique.FullClock
 namespace ObliqueFullPocketFacts
 end ObliqueFullPocketFacts
@@ -6286,8 +6187,7 @@ private lemma ObliqueFullPocketFacts.trackBeyond {H t:ℕ} (rear:Finset Edge) (A
   · exact wall lr
   · rw [mk_swap];exact wall rl
 end Grid.Room.Run.Oblique.FullClock
-end
-section
+
 namespace Grid.Room.Run.Oblique
 open Src.Seed Src.Rim
 open Grid.Room.Prim
@@ -6295,8 +6195,7 @@ lemma finalMirrorCap {P H:ℕ} (s:Seed) (last : s.r+s.H=P) :
     (H:ℤ)+1+s.y+2*s.H-2*s.r = (s.H:ℤ)+((H:ℤ)-P)+1-2*s.V := by
   subst P;dsimp [Seed.r,Seed.y];push_cast;ring
 end Grid.Room.Run.Oblique
-end
-section
+
 namespace Grid.Room.Run.Horizontal
 namespace MaskedReflectFacts
 end MaskedReflectFacts
@@ -6338,8 +6237,7 @@ lemma reflectedMask (h t:ℕ) (A B:Point→Bool)
       change mkEdge p q=e at eq
       all_goals rw [←reflMk,eq]
 end Grid.Room.Run.Horizontal
-end
-section
+
 namespace Grid.Room.Run.Oblique.Pockets
 namespace ObliqueAxialMasksFacts
 end ObliqueAxialMasksFacts
@@ -6405,8 +6303,7 @@ lemma fullRun {h:ℕ} (hp : 0<h) {a b:ℤ} (hi : 3*(h:ℤ)<a) (hj : 3*(h:ℤ)<b)
   change run (cut h a b) t=run (withCuts (axial h).walls (axialJets h) (fun _=>true)) t at eq
   simpa [withCuts,axial] using eq
 end Grid.Room.Run.Oblique.Pockets
-end
-section
+
 namespace Grid.Room.Run.Oblique.Pockets
 namespace ObliqueAperturesFacts
 end ObliqueAperturesFacts
@@ -6476,8 +6373,7 @@ lemma childSmaller {k:ℕ} (s:Seed) (endAt : s.r+s.H≤2^k) : s.h<k := by
   have hp : 0<s.H := by dsimp [Seed.H];positivity
   change s.H<_ ;dsimp [Seed.r] at endAt;omega
 end Grid.Room.Run.Oblique.Pockets
-end
-section
+
 namespace Grid.Room.Run.Oblique.Pockets
 namespace ObliquePocketCasesFacts
 end ObliquePocketCasesFacts
@@ -6532,8 +6428,7 @@ lemma classify {h:ℕ} (size : h=4 ∨ 8≤h) {a b f m:ℤ}
   dsimp [Proper,High]
   rcases ra with q|q|q|q <;> rcases rb with r|r|r|r <;> omega
 end Grid.Room.Run.Oblique.Pockets
-end
-section
+
 namespace Grid.Room.Run.Oblique.Pockets
 open Src.Seed Src.Rim Axis Prim
 def program (k H:ℕ) (finite:Bool) (f:ℤ) (x:ℤ) :=
@@ -6592,8 +6487,7 @@ lemma earlyBudget {k H T:ℕ} (s:Seed) (size : 2≤ s.H) (early : s.r+s.H<2^k)
   have four:=ageAtEarlyEnd (H:=H-2) (T:=T-4) s size early (by omega) (by omega)
   omega
 end Grid.Room.Run.Oblique.Pockets
-end
-section
+
 namespace Grid.Room.Run.Oblique.Pockets
 open Grid.Room.Prim Axis
 lemma farAge {k H T:ℕ} (s:Seed) {f m:ℤ}
@@ -6626,8 +6520,7 @@ lemma lastMirrorBudget {P H T:ℕ} (s:Seed) (size : s.H=4 ∨ 8≤ s.H)
   rw [lastPair s last] at openM
   omega
 end Grid.Room.Run.Oblique.Pockets
-end
-section
+
 namespace Grid.Room.Run.Oblique.Pockets
 namespace ObliqueCanonicalPocketsFacts
 end ObliqueCanonicalPocketsFacts
@@ -6639,8 +6532,7 @@ def Tail (h:ℕ) (offset c:ℤ):Prop :=
 private lemma ObliqueCanonicalPocketsFacts.tailClamp {h:ℕ} {c off:ℤ} (w:High h c off):Tail h off (clamp h c) := by
   unfold Tail clamp High at *;omega
 end Grid.Room.Run.Oblique.Pockets
-end
-section
+
 namespace Grid.Room.Run.Horizontal.High
 open Src.Seed Src.Rim Axis Prim
 def box (H:ℕ) (r:ℤ) (p:Point):Prop :=
@@ -6699,8 +6591,7 @@ lemma maxX (H:ℕ) (vee:Bool) (t:ℕ) {p u:Point} (hot:(p,u)∈(run (full H vee)
       rcases mk_cases v w with ord|ord <;> rw [ord] at ep <;>
         rcases ep with rfl|rfl <;> dsimp at * <;> omega
 end Grid.Room.Run.Horizontal.High
-end
-section
+
 namespace Grid.Room.Run.Horizontal.High
 def CapPair (a b:ℤ):Prop :=
   (a=1 ∨ b=1 ∨ a= -1 ∧ b= -1) ∧ -4≤a ∧ a≤1 ∧ -4≤b ∧ b≤1
@@ -6709,8 +6600,7 @@ structure FiniteCaps:Prop where
     (run (trimmed (2^j) false a b) (2*2^j+2)).live=∅
   vee (a b:ℤ) (pair:CapPair a b):(run (trimmed 16 true a b) 34).live=∅
 end Grid.Room.Run.Horizontal.High
-end
-section
+
 namespace Grid.Room.Run.Oblique.Pockets
 namespace ObliqueScaleInputsFacts
 end ObliqueScaleInputsFacts
@@ -6724,8 +6614,7 @@ private lemma ObliqueScaleInputsFacts.smallSharp (h:Fin 5) :
     (run (oneSide h ((h:ℤ)-1)) (h+1)).live=∅ ∧ (run (oneSide h ((h:ℤ)+1)) (h+1)).live=∅ := by
   revert h;decide +kernel
 end Grid.Room.Run.Oblique.Pockets
-end
-section
+
 namespace Grid.Room.Run.Oblique.Pockets
 open Src.Seed Src.Rim Prim Axis Grid.Portal
 def FarDue (k H T:ℕ) (f:ℤ) := ∀ s:Seed, s.h<k → 2≤ s.H →
@@ -6736,8 +6625,7 @@ structure OffRooms (k:ℕ):Prop where
   cut (delta:ℤ) (off : delta=0 ∨ delta=2) :
     (run (obliqueCut (2^k-2) (obRear (2^k-2)) (2*((2^k-2:ℕ):ℤ)+2+delta)) (2*(2^k-2))).live=∅
 end Grid.Room.Run.Oblique.Pockets
-end
-section
+
 namespace Grid.Room.Run.Oblique.Pockets
 namespace ObliqueScaleClosureFacts
 end ObliqueScaleClosureFacts
@@ -6749,8 +6637,7 @@ private lemma ObliqueScaleClosureFacts.smallOffset:OffRooms 2 := by
   · exact smallOrdinary
   · intro delta d;rcases d with rfl|rfl <;> decide +kernel
 end Grid.Room.Run.Oblique.Pockets
-end
-section
+
 namespace Grid.Room.Run.Influence
 namespace FiniteInfluenceFacts
 end FiniteInfluenceFacts
@@ -6804,8 +6691,7 @@ lemma step {I J:Point→Prop} {a b:Script} {t u:ℕ} {g l:State} (fit:Fits J g l
         star acceptedEq inside,ok]
     · tauto
 end Grid.Room.Run.Influence
-end
-section
+
 namespace Grid.Room.Run.Horizontal.High
 open Src.Seed Src.Rim
 lemma jetSubset (H t:ℕ) (vee:Bool) (a b:ℤ) :
@@ -6813,8 +6699,7 @@ lemma jetSubset (H t:ℕ) (vee:Bool) (a b:ℤ) :
   intro e m; obtain ⟨p,q,j,_,eq⟩:=trimmedJets.mp m
   exact fullJets.mpr ⟨p,q,j,eq⟩
 end Grid.Room.Run.Horizontal.High
-end
-section
+
 namespace Grid.Room.Run.CapIndex
 open Src.Seed
 structure Code (α:Type) where
@@ -7058,8 +6943,7 @@ lemma sourceChecked (s:Script) (wall:List Edge) (jet:ℕ → List Edge)
   simp only [sourceTest,Bool.and_eq_true] at ok
   rw [(sourceCorrect s wall jet walls jets empty noCuts n ok.1).live,List.isEmpty_iff.mp ok.2]; rfl
 end Grid.Room.Run.CapIndex
-end
-section
+
 namespace Grid.Room.Run.Horizontal.High
 namespace NativeHighCapsFacts
 end NativeHighCapsFacts
@@ -7124,13 +7008,12 @@ lemma finiteCaps:FiniteCaps where
       interval_cases z <;> apply capNative <;> decide +kernel
     · apply capNative; decide +kernel
 end Grid.Room.Run.Horizontal.High
-end
-section
+
 namespace Grid.Room.Run.Axis
 open Src.Seed Src.Rim
 def actualSumCut (h:ℕ) (c:ℤ) := withCuts (axial h).walls (axialJets h) (insideCap c)
 end Grid.Room.Run.Axis
-end
+
 section
 namespace Grid.Room.Run.Oblique.Pockets
 open Src.Seed Src.Rim Axis Prim
@@ -7150,7 +7033,6 @@ open Src.Seed Src.Rim Prim Horizontal Axis
 open Grid.Portal Oblique.Pockets
 end Grid.Room.Run.Global
 end
-section
 namespace Grid.Compact.Clock
 def slope:ℕ → ℕ
   | 0 => 2
@@ -7254,8 +7136,7 @@ lemma deepHighAx {Q r h n d:ℕ} (deep : 2≤d) (size : 2≤h)
   have need : 32*(3*d-1)*h+2*r≤n := by nlinarith only [w,mono,mQ,top,inside,size]
   omega
 end Grid.Compact.Clock
-end
-section
+
 namespace Grid.Compact.Clock
 lemma axTop {Q d n:ℕ} (late : axial d Q≤n+1) : slope d*Q≤n+5 := by
   unfold axial at late;omega
@@ -7285,8 +7166,7 @@ lemma smallUnderAx {Q r h d n:ℕ} (deep : 2≤d) (size : 2≤h)
   have lt : 2*h+(2*h+1)^2+2*(r+1)<n := by nlinarith only [upper,prod,mono,mQ,inside,size]
   omega
 end Grid.Compact.Clock
-end
-section
+
 namespace Grid.Room.Run.Horizontal
 namespace UpperMaskedAxialFacts
 end UpperMaskedAxialFacts
@@ -7372,8 +7252,7 @@ lemma centeredCutIntoDouble (h t:ℕ) (c:ℤ) {p u:Point}
   rw [gates] at hot
   exact upperMaskedLivesInFull h t M sym hot
 end Grid.Room.Run.Horizontal
-end
-section
+
 namespace Grid.Room.Run.Axis
 namespace TinyCropsFacts
 end TinyCropsFacts
@@ -7402,8 +7281,7 @@ lemma tinyCutLate {h t:ℕ} {c:ℤ} (h2 : h=2 ∨ h=4) (range : 0≤c ∧ c≤13
     intro j after;simp [withCuts,axialJets,unoriented,show ¬j≤2*h by omega]
   exact ⟨step _ both.1,step _ both.2⟩
 end Grid.Room.Run.Axis
-end
-section
+
 namespace Grid.Room.Run.Axis
 open Src.Seed Src.Rim Prim
 lemma oneSideClosed {h t:ℕ} {c:ℤ} (low : c≤4) :
@@ -7418,8 +7296,7 @@ lemma isTwoOrFour (j:ℕ) (hp : 2≤(2:ℕ)^j) : 2^j=2 ∨ 4≤(2:ℕ)^j := by
   · right; exact Nat.pow_le_pow_right (by decide : 0<(2:ℕ)) ge
   · interval_cases j <;> norm_num at *
 end Grid.Room.Run.Axis
-end
-section
+
 namespace Grid.Room.Run.Axis
 namespace PristineAddressesFacts
 end PristineAddressesFacts
@@ -7448,8 +7325,7 @@ lemma northAsSum (s:Seed) (c:ℤ) (east : s.V+2*s.H ≤ s.U) (t:ℕ) :
   exact agreeingAxialMasks hp _ _ (fun p inn=>same p (by dsimp [sideInside] at inn;omega))
     (fun _ _ j=>same _ (initialAxialJets j).2.2.1) t
 end Grid.Room.Run.Axis
-end
-section
+
 namespace Grid.Room.Run.Horizontal.High
 open Src.Seed Src.Rim Prim Forward Axis
 def pocket (o:Point) (D:ℕ) (p:Point) := Hull.vInside D (Shift.pull o p)
@@ -7509,14 +7385,12 @@ lemma inPocketSites {o:Point} {D:ℕ} {p:Point} (h : pocket o D p) : p∈pocketS
   dsimp [pocket,Hull.vInside,Grid.Room.Oblique.vRank] at h
   simp only [Finset.mem_product,Finset.mem_Icc];omega
 end Grid.Room.Run.Horizontal.High
-end
-section
+
 namespace Grid.Room.Run.Horizontal.High
 open Src.Seed Src.Rim Prim Forward Axis
 def anchor (H D:ℕ):Point := (2*((H:ℤ)-D),(H:ℤ)-D)
 end Grid.Room.Run.Horizontal.High
-end
-section
+
 namespace Grid.Room.Run.Horizontal.High
 open Src.Seed Src.Rim
 abbrev delay (m:ℕ) := 2*m+1
@@ -7616,8 +7490,7 @@ lemma finalBox {H m:ℕ} {vee:Bool} {a b:ℤ} (lo : -(m:ℤ)≤a) (hi : -(m:ℤ)
   have copy:=(fit.live (u:=u) out).mp hot
   rw [ordinary] at copy;exact Finset.notMem_empty _ copy
 end Grid.Room.Run.Horizontal.High
-end
-section
+
 namespace Grid.Room.Run.Horizontal.High
 open Src.Seed Src.Rim Prim Axis
 lemma lateCapacity (s:Script) (C:Finset Point) (last:ℕ) (empty : s.seeds=∅)
@@ -7657,8 +7530,7 @@ lemma nextPower (n:ℕ) (positive : 0<n):∃ j:ℕ, n≤2^j ∧ 2^j<2*n := by
     have below : ¬n≤2^k := Nat.find_min existsPower (by change k<j;omega)
     rw [pow_succ];omega
 end Grid.Room.Run.Horizontal.High
-end
-section
+
 namespace Grid.Room.Run.Horizontal.High
 open Src.Seed Src.Rim Prim Forward Axis
 lemma afterLastTrim (H:ℕ) (v:Bool) (a b:ℤ) (n:ℕ) (past : 2*H<n) :
@@ -7667,8 +7539,7 @@ lemma afterLastTrim (H:ℕ) (v:Bool) (a b:ℤ) (n:ℕ) (past : 2*H<n) :
   intro e m;obtain ⟨p,q,jet,_,_⟩:=trimmedJets.mp m
   have time:=(nozzle jet).2.2.2;omega
 end Grid.Room.Run.Horizontal.High
-end
-section
+
 namespace Grid.Room.Run.Axis
 namespace SoftAxNorthFacts
 end SoftAxNorthFacts
@@ -7695,8 +7566,7 @@ private lemma SoftAxNorthFacts.smallNorthCrop {s:Seed} {c:ℤ} {t:ℕ} (tiny : s
   · rw [upperMaskChild s c same];exact pair.2
   · exact noNorthWestChild s west t
 end Grid.Room.Run.Axis
-end
-section
+
 namespace Grid.Room.Run.Axis
 open Src.Seed Src.Rim Prim
 open Grid.Compact
@@ -7750,8 +7620,7 @@ lemma softSlant {k d n:ℕ} {e:ℤ} (bounds : -1-3*(d:ℤ) ≤ e ∧ e ≤ 2+3*(
     change 2*Q ≤ n+5 at global
     omega
 end Grid.Room.Run.Axis
-end
-section
+
 namespace Grid.Room.Run.Axis
 namespace SoftAxialFacts
 end SoftAxialFacts
@@ -7781,8 +7650,7 @@ private lemma SoftAxialFacts.softLowA {k d T:ℕ} {e:ℤ}
     exact oneSideClosed (by omega)
   exact (tinyCutLate tiny (by change 0 ≤ (Q:ℤ)+e ∧ (Q:ℤ)+e ≤ 13;omega) (by change 12 ≤ T;omega)).1
 end Grid.Room.Run.Axis
-end
-section
+
 namespace Grid.Compact.Clock
 lemma obTop {H d t:ℕ} (late : oblique d H≤t) : obSlope d*H≤t+7 := by
   unfold oblique at late;omega
@@ -7827,8 +7695,7 @@ lemma wholeUnderOb {H d t:ℕ} (deep : 2≤d) (size : 1≤H) (s:ℤ)
   have w:=Nat.mul_le_mul_right H scalar
   nlinarith only [w,obTop late,size]
 end Grid.Compact.Clock
-end
-section
+
 namespace Grid.Room.Run.Oblique
 open Src.Seed Src.Rim
 def cutAt (h:ℕ) (c:ℤ):Prop :=
@@ -7837,8 +7704,7 @@ set_option maxRecDepth 40000 in
 set_option maxHeartbeats 12000000 in
 lemma earlyEight : cutAt 8 13 := by unfold cutAt;decide +kernel
 end Grid.Room.Run.Oblique
-end
-section
+
 namespace Grid.Room.Run.Oblique.Pockets
 namespace ObliqueCentralScaleFacts
 end ObliqueCentralScaleFacts
@@ -7861,8 +7727,7 @@ private lemma ObliqueCentralScaleFacts.croppedLater {H:ℕ} (size : 2≤H) {C:�
     intro r yes;exact none r (Finset.mem_filter.mp yes).1 (Finset.mem_filter.mp yes).2
   rw [filtered];rfl
 end Grid.Room.Run.Oblique.Pockets
-end
-section
+
 namespace Grid.Room.Run.Oblique.FullClock
 open Src.Seed Src.Rim
 open Grid.Room.Prim AcceptedReplay
@@ -7971,8 +7836,7 @@ lemma ordinaryPocketAlways {H:ℕ} (hp : 0<H) (A:ℤ→Bool)
   intro n a u hot
   have inner:=nativeEnclosure hp A n a u hot;dsimp [obInside] at inner;omega
 end Grid.Room.Run.Oblique.FullClock
-end
-section
+
 namespace Grid.Room.Run.Oblique
 open Src.Seed Src.Rim
 open Grid.Room.Prim
@@ -8077,8 +7941,7 @@ lemma allTimeWakes {H k:ℕ} (hp : 0<H) (large:H≤2^k) (A:ℤ→Bool)
           · rwa [chartUnchart]
           · rwa [chartUnchart,chartUnchart]
 end Grid.Room.Run.Oblique
-end
-section
+
 namespace Grid.Room.Run.Oblique
 namespace ObliqueWingBeyondFacts
 end ObliqueWingBeyondFacts
@@ -8127,8 +7990,7 @@ lemma wingStaysEmpty {H:ℕ} (hp : 0<H) (A:ℤ→Bool)
       · have start:=wingEntryClock hp A down ⟨high,prior⟩ ⟨upper,(memArrivals.mp live).2.1⟩ old wing hot live
         omega
 end Grid.Room.Run.Oblique
-end
-section
+
 namespace Grid.Room.Run.Oblique
 open Src.Seed Src.Rim
 open Grid.Room.Prim
@@ -8175,8 +8037,7 @@ lemma retireBeyondWidth {H k T:ℕ} (size : 4≤H) (afterWidth : 2*H≤T) (large
   · have notAxis:=axis _ _ live
     exact frontiers p.swap u.swap (paired p u live) (by dsimp;omega)
 end Grid.Room.Run.Oblique
-end
-section
+
 namespace Grid.Room.Run.Oblique.Pockets
 namespace ObliqueNegativeAgesFacts
 end ObliqueNegativeAgesFacts
@@ -8194,8 +8055,7 @@ lemma classifyNegative {h m:ℕ} (mature : 2*m+8≤h) {a b:ℤ}
   dsimp [Proper,High]
   rcases ra with q|q|q|q <;> rcases rb with r|r|r|r <;> omega
 end Grid.Room.Run.Oblique.Pockets
-end
-section
+
 namespace Grid.Room.Run.Oblique.Pockets
 namespace SoftObliqueFacts
 end SoftObliqueFacts
@@ -8232,8 +8092,7 @@ private lemma SoftObliqueFacts.softNarrow {k d T:ℕ} {s:ℤ} (pos : 4 ≤ (2:�
       intro j past;simp [obliqueCut,withCuts,obJets,unoriented,show ¬j ≤ 2*8 by omega]
     · exact croppedLater (by decide) (by decide) earlyEight T (by omega)
 end Grid.Room.Run.Oblique.Pockets
-end
-section
+
 namespace Grid.Room.Run.Views
 namespace ChamberSnapshotsFacts
 end ChamberSnapshotsFacts
@@ -8342,8 +8201,7 @@ lemma full (o:Bool) (h t:ℕ) :
     change withCuts (obRear h ∪ obRoofs h) (obJets h) _ = oblique h
     simp [withCuts,oblique,unoriented]
 end Grid.Room.Run.Views
-end
-section
+
 namespace Grid.Room.Run.Views
 namespace CageMaskedProgramFacts
 end CageMaskedProgramFacts
@@ -8425,8 +8283,7 @@ lemma compactStateEq (o:Bool) (h:ℕ) (P:Point → Bool) (t:ℕ) :
     (fun n=>((inlet o h n).filter fun e=>P e.1).image fun e=>mkEdge e.1 e.2) P t=_
   rw [backEq,roofEq,funext (inletEq o h)]
 end Grid.Room.Run.Views
-end
-section
+
 namespace CutInterface.FixedCages
 open Src.Seed
 def H4:Prop :=
@@ -8467,8 +8324,7 @@ let fixed(h:ℕ):=let w:=h-2;let a:ℤ:=2*w+2
  ∀i:ℕ,i<2*d-1→E (p i) (p (i+1))∈(S false h 0 (2*(h-d)+2)).1)→
  (∀i≤k,∀h∈[(2:ℕ)^i,2^i-2],4≤h→∀c:ℤ,c=0∨(h:ℤ)+7<3*(c-h)→∀p u:Point,p.1<p.2→p.1≤2*((h:ℤ)+1-p.2)→(p,u)∉(S true h c (2*h)).2)→fixed (2^k)
 end CutInterface.FixedCages
-end
-section
+
 namespace Grid.Split.Complete
 open Src.Seed
 open Grid.Room Grid.Room.Run Grid.Portal
@@ -8484,7 +8340,7 @@ lemma clippedO (h:ℕ) (c:ℤ) (ne : c≠0) (t:ℕ) :
   change (run (withCuts (oblique h).walls (obJets h) (fun p=>decide (c=0 ∨ p.1+p.2<c))) t).live=_
   simp only [ne,false_or] <;> rfl
 end Grid.Split.Complete
-end
+
 section
 namespace Grid.Room.Run.Horizontal.High
 namespace RearLinksFacts
@@ -8622,7 +8478,6 @@ namespace Grid.Split.CageCoordinates
 open Src.Seed Src.Rim
 end Grid.Split.CageCoordinates
 end
-section
 namespace Grid.Room.Run.Horizontal.High
 open Src.Seed Src.Rim Prim Forward Axis
 lemma tighterPocket {H D m:ℕ} {a b:ℤ} (hp : 0 < H) (wide : 2*(m+1) ≤ D)
@@ -8649,8 +8504,7 @@ lemma inTightCage {o:Point} {D:ℕ} {p:Point} (inside : pocket o D p) :
   rw [Shift.pullPut] at inside
   exact inside
 end Grid.Room.Run.Horizontal.High
-end
-section
+
 namespace Grid.Room.Run.Horizontal.High.Check44
 namespace TrimPrefixFacts
 end TrimPrefixFacts
@@ -8676,8 +8530,7 @@ set_option maxRecDepth 100000 in
 set_option maxHeartbeats 8000000 in
 lemma remaining : candidates.card=610 := by decide +kernel
 end Grid.Room.Run.Horizontal.High.Check44
-end
-section
+
 namespace Grid.Room.Run.Horizontal.High
 namespace OldCageSitesFacts
 end OldCageSitesFacts
@@ -8688,15 +8541,13 @@ private lemma OldCageSitesFacts.oldTip {s:Script} {t n b:ℕ} {p u:Point}
     (yes:CapIndex.pt.lookup b p=true) (tip:(p,u)∈(run s n).live) : n≤t :=
   atMostBirth ((bits p).mpr yes) tip
 end Grid.Room.Run.Horizontal.High
-end
-section
+
 namespace Grid.Room.Run.Horizontal.High
 open Src.Seed Src.Rim Prim Axis
 def Slack (h:ℕ) (a b:ℤ) (t:ℕ):Prop :=
   (-1 ≤ a ∧ -1 ≤ b ∧ 6*h-4 ≤ t) ∨ (-4 ≤ a ∧ -4 ≤ b ∧ 22*h-7 ≤ t)
 end Grid.Room.Run.Horizontal.High
-end
-section
+
 namespace Grid.Room.Run.Oblique.Pockets
 open Src.Seed Src.Rim Prim Axis
 lemma nonfinalSlack {k H T:ℕ} (s:Seed) (early : s.r+s.H < 2^k)
@@ -8722,7 +8573,7 @@ lemma firstFarSlack {H U V h r T:ℕ} (width:H=3*U+V+4*h) (origin : r=U+V+h)
   change 6*H-7≤T at due
   omega
 end Grid.Room.Run.Oblique.Pockets
-end
+
 section
 namespace Grid.Room.Run.Oblique.Pockets
 open Src.Seed Src.Rim Axis Prim Grid.Portal
@@ -8856,7 +8707,6 @@ namespace Grid.Room.Run.Global
 open Src.Seed Src.Rim Prim Horizontal Axis Grid.Portal Oblique.Pockets
 end Grid.Room.Run.Global
 end
-section
 namespace Grid.Room.Run.Horizontal.High
 namespace SixteenTailFacts
 end SixteenTailFacts
@@ -8870,8 +8720,7 @@ private lemma SixteenTailFacts.cageBound (D:ℕ):(cageSites D).card≤(3*D+1)*(2
   have dy:(2*(D:ℤ)+1-0).toNat=2*D+1 := by omega
   rw [dx,dy]
 end Grid.Room.Run.Horizontal.High
-end
-section
+
 namespace Grid.Split.Cage
 open Src.Seed Src.Rim
 open Grid.Room Grid.Room.Run
@@ -8953,7 +8802,7 @@ lemma facts {K:ℕ} (old:Old K) (k:ℕ) (le : k≤K):CageFacts k := by
   · intro j lt big
     exact trim j lt big 1 (Or.inr rfl)
 end Grid.Split.Cage
-end
+
 section
 namespace Grid.Split.CageCoordinates
 open Src.Seed
@@ -9327,7 +9176,6 @@ lemma offsetFromWing {k:ℕ} (walls:Walls k) (large : 4≤(2:ℕ)^k) (earlier:Ca
     subst k;exact smallOffset
 end Grid.Room.Run.Oblique.Pockets
 end
-section
 namespace Grid.Room.Run.Axis
 namespace NativeLateDaughtersFacts
 end NativeLateDaughtersFacts
@@ -9372,8 +9220,7 @@ private lemma NativeLateDaughtersFacts.snapshot (s:Script) (n:ℕ) :
     rw [ih]
     rfl
 end Grid.Room.Run.Axis
-end
-section
+
 namespace Grid.Room.Run.Axis.CageCut
 open Src.Seed Src.Rim Prim
 open Grid.Room.Run.Axis.NativeLateDaughtersFacts (twoRoofProgram observed snapshot axialProgram obliqueProgram)
@@ -9461,8 +9308,7 @@ lemma decodeLate (port:LateInput):Late := by
   rw [snapshot,axialProgram] at actual
   exact actual
 end Grid.Room.Run.Axis.CageCut
-end
-section
+
 namespace Grid.Room.Run.Axis
 namespace CageNorthBranchesFacts
 end CageNorthBranchesFacts
@@ -9625,8 +9471,7 @@ lemma axialFromDaughters {k d T:ℕ} (walls:Walls k) (retire:CageCut.Late) {e:�
   · intro n minN maxN s hp fits start
     exact softSlant bounds mature.2 (by omega) ordinary south s hp (by omega)
 end Grid.Room.Run.Axis
-end
-section
+
 namespace Grid.Room.Run.Oblique.Pockets
 open Src.Seed Src.Rim Axis Prim Grid.Portal
 open Grid.Compact Grid.Split.Cage
@@ -9729,8 +9574,7 @@ lemma obliqueFromWing {k d T:ℕ} (walls:Walls k) {s:ℤ} (range : -1-3*(d:ℤ) 
     change (H:ℤ)+7<3*((H:ℤ)+1+f)
     dsimp [f];omega
 end Grid.Room.Run.Oblique.Pockets
-end
-section
+
 namespace Grid.Split.Cage
 open Src.Seed Src.Rim
 open Grid.Room Grid.Room.Run
@@ -9805,8 +9649,7 @@ lemma ofRetirement (retire:CageCut.Late):CutInterface.RearLinks.proposedH4 := by
 lemma ofLate (port:CageCut.LateInput):CutInterface.RearLinks.proposedH4 :=
   ofRetirement (CageCut.decodeLate port)
 end Grid.Split.Cage
-end
-section
+
 namespace Grid.Room.Run.Views
 open Src.Seed Src.Rim Prim
 open Grid.Room.Run.Views.ChamberSnapshotsFacts (nozzlesAx nozzlesOb rearAx rearOb)
@@ -9834,8 +9677,7 @@ lemma maskedOb (h:ℕ) (P:Point → Bool) (t:ℕ) :
     rfl
   rwa [source] at same
 end Grid.Room.Run.Views
-end
-section
+
 namespace Grid.Room.Prim
 lemma cellBitAddress (i j:ℕ) : cell i j ≠ 0 ↔ i &&& j = 0 := by
   generalize hs : i+j = n
@@ -9858,8 +9700,7 @@ lemma cellBitAddress (i j:ℕ) : cell i j ≠ 0 ↔ i &&& j = 0 := by
         cases a <;> cases b <;>
           simp [Nat.bit_val,evenEven,oddEven,evenOdd,oddOdd,lower]
 end Grid.Room.Prim
-end
-section
+
 namespace Grid.Room.Run.Axis.CageCut
 open Src.Seed Src.Rim Prim Views
 open Grid.Room.Run.Axis.NativeLateDaughtersFacts (twoRoofProgram observed snapshot axialProgram obliqueProgram)
@@ -9888,8 +9729,7 @@ lemma ofMaskedWindows
   rw [←same] at original
   exact original
 end Grid.Room.Run.Axis.CageCut
-end
-section
+
 namespace Grid.Split.Cage
 namespace CageLateWindowsFacts
 end CageLateWindowsFacts
@@ -9990,7 +9830,7 @@ lemma fixedCageStep:CutInterface.FixedCages.H4 := by
     have forbidden:=angle i le h member span c far p u upper slope
     rwa [compactReadEq] at forbidden
 end Grid.Split.Cage
-end
+
 end C4
 
 

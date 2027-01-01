@@ -48,12 +48,52 @@ def share_limits(body):
             '\n' + lemmas + 'end FrontierLemmas\n\n' + body[stop:])
 
 
+def unwrap_sections(body):
+    """A namespace already scopes its own opens. Keep nested sections intact."""
+    single = re.compile(
+        r'^section\n(namespace (\S+)\n'
+        r'(?:(?!^(?:end \2|section|end|noncomputable section)$).*\n)*'
+        r'end \2\n)end\n', re.M)
+
+    def unwrap(match):
+        block = match[1]
+        if all(line.startswith('open ') for line in block.splitlines()[1:-1]):
+            return ''
+        return block + '\n'
+
+    return single.sub(unwrap, body)
+
+
+def shared_frontier(parts):
+    """Keep one exact copy of the seed and of each frontier theorem."""
+    seeds, proofs = set(), {}
+    for part in parts:
+        start = part.index('theorem mk_swap :')
+        seeds.add(part[:start])
+        for theorem in re.findall(r'^theorem .*?(?=^theorem |\Z)', part[start:], re.M | re.S):
+            name = theorem.split(maxsplit=2)[1]
+            if proofs.setdefault(name, theorem) != theorem:
+                raise ValueError(f'Conflicting frontier proofs for {name}')
+    if len(parts) != 3 or len(seeds) != 1 or len(proofs) != 98:
+        raise ValueError('Unexpected seed or frontier theorem set')
+    return ('''import Common
+
+-- Shared grid and frontier proofs from @DoyeonKim3604, PR #266994.
+-- Shell12, Shell2 and Shell3 retain the upstream URLs, hashes and credits.
+-- The extractor checks the seed and each repeated proof byte for byte.
+''' + seeds.pop() + ''.join(proofs.values()) +
+            'end FrontierLemmas\n\nend RoomSource.Frontier\n')
+
+
 def emit(name,data):
     if re.search(r'\b(?:sorry|admit|axiom|unsafe|native_decide|run_cmd)\b',data):
         raise ValueError(f'Unexpected unchecked code in {name}')
     path=Path(name+'.lean')
     if not path.exists() or path.read_text()!=data:
         path.write_text(data)
+
+
+frontiers = []
 for name,(suf,digest) in inputs.items():
     leaf=name[-1].isdigit()
     f=('proofs' if leaf else 'reductions')+'/'+prefix+suf+'.lean'
@@ -65,12 +105,19 @@ for name,(suf,digest) in inputs.items():
     if name=='ShellGoal':
         body=body.split('def H2 : Prop :=')[0].rstrip()+'\n\nend '+ns+'\n'
     if leaf:
-        # Keep each formerly separate proof's helper constants and instances distinct.
+        # Keep chapter-specific helper constants and instances distinct.
         body=body.replace('_root_.Src.',f'_root_.{name}.Src.')
         body=body.replace('theorem OMA.solution','theorem solved')
         body='namespace '+name+'\n'+body+'\nend '+name+'\n'
     if name in {'Shell11', 'Shell12', 'Shell2', 'Shell3', 'Shell4'}:
         body = share_limits(body)
+    if name in {'Shell12', 'Shell2', 'Shell3'}:
+        start = body.index('namespace RoomSource.Seed\n')
+        closing = 'end FrontierLemmas\n\nend RoomSource.Frontier\n'
+        stop = body.index(closing, start)
+        frontiers.append(body[start:stop])
+        body = body[:start] + body[stop + len(closing):]
+        dep += '\nimport ShellFrontier'
     if name=='Shell13' and '--full' not in sys.argv:
         # H1.R1.H1.R1.H2 already defines all but these four blocks of H3.
         # Avoid checking ~7800 identical lines twice on memory-limited systems.
@@ -94,6 +141,8 @@ open RoomSource.Seed RoomSource.Frontier
 theorem Shell13.solved : OMA.R_oeis_a194435_R1_H2_R1_H1_R1_H1_R1.H3 :=
   Shell12.solvedH3
 ''')
+    if leaf:
+        body = unwrap_sections(body)
     emit(name,f'''import {dep}
 
 -- Adapted from @DoyeonKim3604, PR #266994, A194435 (axial shell input).
@@ -101,6 +150,7 @@ theorem Shell13.solved : OMA.R_oeis_a194435_R1_H2_R1_H1_R1_H1_R1.H3 :=
 -- Verified source SHA-256 {digest}.
 -- Use local imports, isolate proof namespaces and retain only H1 in ShellGoal.
 '''+body)
+emit('ShellFrontier', shared_frontier(frontiers))
 emit('Shell','''import Shell11
 import Shell12
 import Shell13

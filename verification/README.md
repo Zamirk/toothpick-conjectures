@@ -13,9 +13,9 @@ Use a shell in the root of a local copy. No problem account or submission servic
 
 ## Lean verification
 
-The [current verification record](cleanup.txt) covers a fresh build of all 34 proof files. The [boundary audit](../provenance/shell-check.txt) lists the ten files reconstructed from upstream sources, with their hashes, line counts and warnings. Both conjecture statements and the growth models are unchanged.
+The [current verification record](cleanup.txt) covers a fresh build of all 35 proof files. The [boundary audit](../provenance/shell-check.txt) lists the eleven files reconstructed from upstream sources, with their hashes, line counts and warnings. Both conjecture statements and the growth models are unchanged.
 
-Choose at most one theorem flag. Combine it with `--offline` to reuse installed dependencies or `--sources` to inspect the selection without compiling. For example, `./verify --formula --sources` checks the full source manifest and reports 20 selected modules and 14 required axiom reports. The power proof selects 22 modules and 7 reports. The two proofs share nine modules.
+Choose at most one theorem flag. Combine it with `--offline` to reuse installed dependencies or `--sources` to inspect the selection without compiling. For example, `./verify --formula --sources` checks the full source manifest and reports 20 selected modules and 14 required axiom reports. The power proof selects 23 modules and 7 reports. The two proofs share nine modules.
 
 The [wrapper](../verify) uses the [Lean pin](../lean-toolchain) and [Mathlib release](../lakefile.toml). It skips the full Mathlib cache download at update time and asks for the imports of these proofs and their dependencies. Allow several GB of space for a new Lean and Mathlib installation. Shell modules account for most of the build time. By default the script runs one job at a time. On a machine with ample memory, set `JOBS=2` to allow two independent modules to run together.
 
@@ -31,7 +31,7 @@ The accepted assumptions are `propext`, `Classical.choice` and `Quot.sound`. Ker
 | [Second proof](formula.txt) | Original 20 modules, including nine shared by both proofs |
 | [Source and model audit](../Audit.md) | Meaning of the triangle definitions, independent checks and interpretation limits |
 
-The repository includes each shared module once, plus the joint theorem, giving 34 modules. The recorded joint build ran `./verify --offline` against preinstalled Lean and Mathlib, excluding prebuilt project modules. The default command uses Lake only to prepare that environment. Use the wrapper for proof verification. The Lake package alone only declares dependencies. If you deliberately edit a proof, review the source diff and regenerate the manifest before a fresh full build.
+The repository includes each shared module once, plus the joint theorem, giving 35 modules. The recorded joint build ran `./verify --offline` against preinstalled Lean and Mathlib, excluding prebuilt project modules. The default command uses Lake only to prepare that environment. Use the wrapper for proof verification. The Lake package alone only declares dependencies. If you deliberately edit a proof, review the source diff and regenerate the manifest before a fresh full build.
 
 ```sh
 (cd Proofs && export LC_ALL=C && shasum -a 256 *.lean > SHA256SUMS)

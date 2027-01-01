@@ -1,4 +1,5 @@
 import ShellR
+import ShellFrontier
 
 -- Adapted from @DoyeonKim3604, PR #266994, A194435 (axial shell input).
 -- https://raw.githubusercontent.com/lefttosolve2/open-math-agents/a9be4ed30f90dbf56b33f1bf7da81c58718220ff/proofs/oeis-a194435.R1.H2.R1.H1.R1.H2.lean
@@ -13,172 +14,14 @@ namespace Shell2
 -- Source: https://github.com/lefttosolve2/open-math-agents/pull/263293
 -- Source: https://github.com/lefttosolve2/open-math-agents/blob/main/reductions/oeis-a194433.R1.H1.R1.lean (via LTS Wiki)
 -- Source: https://github.com/lefttosolve2/open-math-agents/blob/main/statements/oeis-a194433.lean (via LTS Wiki)
-namespace RoomSource.Seed
-abbrev Point := ℤ × ℤ
-abbrev Edge := Point × Point
-def ptLe (u v : Point) : Bool :=
-  u.1 < v.1 || (u.1 == v.1 && u.2 ≤ v.2)
-def mkEdge (u v : Point) : Edge :=
-  if ptLe u v then (u, v) else (v, u)
-def isDiag (e : Edge) : Bool :=
-  e.1.1 != e.2.1 && e.1.2 != e.2.2
-def oppDiag (e : Edge) : Edge :=
-  mkEdge (e.1.1, e.2.2) (e.2.1, e.1.2)
-def branchDirs (d : ℤ × ℤ) : List (ℤ × ℤ) :=
-  if d.1 = 0 then [(1, d.2), (-1, d.2)]
-  else if d.2 = 0 then [(d.1, 1), (d.1, -1)]
-  else [(d.1, 0), (0, d.2)]
-def vertices (S : Finset Edge) : Finset Point :=
-  S.biUnion fun e => {e.1, e.2}
-def neighbors (S : Finset Edge) (v : Point) : Finset Point :=
-  (S.filter fun e => e.1 = v ∨ e.2 = v).image fun e =>
-    if e.1 = v then e.2 else e.1
-def rawCandidates (S : Finset Edge) : Finset Edge :=
-  (vertices S).biUnion fun v =>
-    let nbrs := neighbors S v
-    if nbrs.card = 1 then
-      nbrs.biUnion fun u =>
-        let d := (v.1 - u.1, v.2 - u.2)
-        (branchDirs d).toFinset.image fun nd =>
-          mkEdge v (v.1 + nd.1, v.2 + nd.2)
-    else ∅
-def freeCandidates (S : Finset Edge) : Finset Edge :=
-  (rawCandidates S).filter fun e =>
-    e ∉ S ∧ ¬ (isDiag e = true ∧ oppDiag e ∈ S)
-def addedEdges (S : Finset Edge) : Finset Edge :=
-  let cands := freeCandidates S
-  cands.filter fun e => ¬ (isDiag e = true ∧ oppDiag e ∈ cands)
-def step (S : Finset Edge) : Finset Edge :=
-  S ∪ addedEdges S
-def initialCross : Finset Edge :=
-  { mkEdge (0, 0) (1, 0),
-    mkEdge (0, 0) (-1, 0),
-    mkEdge (0, 0) (0, 1),
-    mkEdge (0, 0) (0, -1) }
-def structureAt : ℕ → Finset Edge
-  | 0 => ∅
-  | 1 => initialCross
-  | n + 2 => step (structureAt (n + 1))
-def a : ℕ → ℕ
-  | 0 => 0
-  | 1 => initialCross.card
-  | n + 2 => (addedEdges (structureAt (n + 1))).card
-end RoomSource.Seed
-
--- Source: https://github.com/lefttosolve2/open-math-agents/blob/main/reductions/oeis-a194433.R1.lean (via LTS Wiki)
-namespace RoomSource.Frontier
-open RoomSource.Seed
-theorem mk_cases :
-    ∀ (p q : Point), mkEdge p q = (p,q) ∨ mkEdge p q = (q,p) := by
-  exact fun (p q : Point) => by
-    unfold mkEdge
-    split <;> simp
-
-section FrontierLemmas
-set_option maxRecDepth 12000
-set_option maxHeartbeats 5000000
-
-theorem mk_swap :
-    ∀ (p q : Point), mkEdge q p = mkEdge p q := by
-  exact fun (p q : Point) => by
-    rcases p with ⟨a,b⟩
-    rcases q with ⟨c,d⟩
-    simp only [mkEdge, ptLe, Bool.or_eq_true, decide_eq_true_eq, Bool.and_eq_true, beq_iff_eq]
-    split <;> split <;> simp_all [Prod.ext_iff] <;> omega
-theorem canon_mk :
-    let Canonical (e : Edge) : Prop := mkEdge e.1 e.2 = e
-    ∀ (p q : Point), Canonical (mkEdge p q) := by
-  intro Canonical
-  exact fun (p q : Point) => by
-    rcases mk_cases p q with h|h
-    · simp [Canonical,h]
-    · unfold Canonical
-      rw [h]
-      exact (mk_swap p q).trans h
-theorem diag_mk :
-    ∀ (p q : Point), isDiag (mkEdge p q) = (p.1 != q.1 && p.2 != q.2) := by
-  exact fun (p q : Point) => by
-    rcases mk_cases p q with h|h <;> rw [h] <;> simp only [isDiag]
-    congr 1 <;> exact bne_comm
-theorem opp_mk :
-    ∀ (p q : Point), oppDiag (mkEdge p q) = mkEdge (p.1,q.2) (q.1,p.2) := by
-  exact fun (p q : Point) => by
-    rcases mk_cases p q with h|h
-    · simp [oppDiag,h]
-    · simpa [oppDiag,h] using mk_swap (p.1,q.2) (q.1,p.2)
-theorem neighbor_iff :
-    ∀ (S : Finset Edge) (v u : Point), u ∈ neighbors S v ↔ ∃ e ∈ S,
-          (e.1 = v ∧ e.2 = u) ∨ (e.1 = u ∧ e.2 = v) := by
-  exact fun (S : Finset Edge) (v u : Point) => by
-    simp only [neighbors,Finset.mem_image,Finset.mem_filter]
-    constructor
-    · rintro ⟨e,⟨he,hv⟩,hu⟩
-      refine ⟨e,he,?_⟩
-      split at hu <;> grind
-    · rintro ⟨e,he,h|h⟩
-      · exact ⟨e,⟨he,Or.inl h.1⟩,by simp [h.1,h.2]⟩
-      · exact ⟨e,⟨he,Or.inr h.2⟩,by grind⟩
-theorem neighbor_mk :
-    let Canonical (e : Edge) : Prop := mkEdge e.1 e.2 = e
-    ∀ {S : Finset Edge} (_canon : ∀ e ∈ S, Canonical e) (v u : Point), u ∈ neighbors S v ↔ mkEdge v u ∈ S := by
-  intro Canonical
-  exact fun {S : Finset Edge} (canon : ∀ e ∈ S, Canonical e) (v u : Point) => by
-    rw [neighbor_iff]
-    constructor
-    · rintro ⟨e,he,h|h⟩
-      · rw [←h.1,←h.2,canon e he]
-        exact he
-      · rw [mk_swap,←h.1,←h.2,canon e he]
-        exact he
-    · intro h
-      refine ⟨_,h,?_⟩
-      rcases mk_cases v u with hh|hh <;> simp [hh]
-theorem vertex_iff :
-    ∀ (S : Finset Edge) (v : Point), v ∈ vertices S ↔ ∃ u, u ∈ neighbors S v := by
-  exact fun (S : Finset Edge) (v : Point) => by
-    simp only [vertices, Finset.mem_biUnion, Finset.mem_insert,Finset.mem_singleton,neighbor_iff]
-    grind
-theorem in_mk_edge :
-    ∀ {p q t u : Point} (_h : mkEdge p q = mkEdge t u), (p = t ∧ q = u) ∨ (p = u ∧ q = t) := by
-  exact fun {p q t u : Point} (h : mkEdge p q = mkEdge t u) => by
-    rcases mk_cases p q with hh|hh <;> rcases mk_cases t u with h'|h' <;>
-      rw [hh,h'] at h <;> simp only [Prod.mk.injEq] at h <;> tauto
-theorem power_step :
-    ∀ (f : ℕ → ℤ → ZMod 2)
-        (_step : ∀ t y, f (t+1) y = f t (y-1)+f t (y+1))
-        (j t : ℕ) (y : ℤ), f (t+2^j) y = f t (y-(2:ℤ)^j)+f t (y+(2:ℤ)^j) := by
-  exact fun (f : ℕ → ℤ → ZMod 2)
-      (step : ∀ t y, f (t+1) y = f t (y-1)+f t (y+1))
-      (j t : ℕ) (y : ℤ) => by
-    induction j generalizing t y with
-    | zero => simpa using step t y
-    | succ j ih =>
-      have time : t+2^(j+1) = (t+2^j)+2^j := by rw [pow_succ]; omega
-      rw [time, ih, ih, ih]
-      have left : y-(2:ℤ)^j-2^j = y-2^(j+1) := by ring
-      have right : y+(2:ℤ)^j+2^j = y+2^(j+1) := by ring
-      rw [left, right, sub_add_cancel, add_sub_cancel_right]
-      have two : (2 : ZMod 2) = 0 := by decide
-      linear_combination f t y * two
-theorem opposite_is_diagonal :
-    ∀ {e : Edge} (_diag : isDiag e = true), isDiag (oppDiag e) = true := by
-  exact fun {e : Edge} (diag : isDiag e = true) => by
-    rw [oppDiag,diag_mk]
-    simp only [isDiag,Bool.and_eq_true,bne_iff_ne] at diag ⊢
-    exact ⟨diag.1,diag.2.symm⟩
-end FrontierLemmas
-
-end RoomSource.Frontier
 
 -- Source: https://github.com/lefttosolve2/open-math-agents/blob/main/proofs/oeis-a194433.R1.H1.R1.H2.lean (via LTS Wiki)
 namespace Chamber2
-section
 namespace ToothpickGrowth.Room
 open RoomSource.Seed RoomSource.Frontier
 def Adjacent (p w : Point) : Prop := -1≤p.1-w.1 ∧ p.1-w.1≤1 ∧ -1≤p.2-w.2 ∧ p.2-w.2≤1
 end ToothpickGrowth.Room
-end
-section
+
 namespace ToothpickGrowth.Room
 open RoomSource.Seed RoomSource.Frontier
 def pascal : ℕ → ℤ → ZMod 2 :=
@@ -208,15 +51,13 @@ theorem fullPascal (k : ℕ) (y : ℤ) :
     have pp'' : (y-H+H-1)%2=(y-1)%2 := by rw [sub_add_cancel]
     split_ifs <;> first | decide | (simp only [supported,pp,pp',pp''] at *; omega)
 end ToothpickGrowth.Room
-end
-section
+
 namespace ToothpickGrowth.Room
 open RoomSource.Seed RoomSource.Frontier
 def branches (p u : Point) : Finset Edge :=
   (branchDirs (p.1-u.1,p.2-u.2)).toFinset.image fun b => mkEdge p (p.1+b.1,p.2+b.2)
 end ToothpickGrowth.Room
-end
-section
+
 namespace ToothpickGrowth.Room.Diamond
 namespace DiamondFrontFacts
 end DiamondFrontFacts
@@ -281,8 +122,7 @@ theorem scaledSupport (b m : ℕ) (y : ℤ) (nonzero : pascal (m*2^b) y≠0) :
     · obtain ⟨c,eq⟩ := ih _ left
       refine ⟨c+1,?_⟩; linear_combination eq
 end ToothpickGrowth.Room.Diamond
-end
-section
+
 namespace ToothpickGrowth.Room.Primary
 namespace PascalCellsFacts
 end PascalCellsFacts
@@ -348,8 +188,7 @@ theorem stripe (h m p : ℕ) : cell p ((2*m+1)*2^h)=
     simp only [Nat.div_div_eq_div_mul]
     rw [Nat.mul_comm 2 (2^h),show 2*(2^h*2)=2^h*2*2 by ring]
 end ToothpickGrowth.Room.Primary
-end
-section
+
 namespace ToothpickGrowth.Room.Primary
 namespace PascalBlocksFacts
 end PascalBlocksFacts
@@ -401,8 +240,7 @@ theorem rearRow (h u v i j : ℕ) (row : i+j+1=2^h) :
     omega
   rw [full,mul_one]
 end ToothpickGrowth.Room.Primary
-end
-section
+
 namespace ToothpickGrowth.Room.Primary
 namespace LipsFacts
 end LipsFacts
@@ -466,8 +304,7 @@ theorem locate {p q : ℕ} (pos : 0<p) (interior : 0<q) (lit : cell p q≠0)
   · change cell (p/H/2) m≠0
     rw [Nat.div_div_eq_div_mul]; exact seed
 end ToothpickGrowth.Room.Primary
-end
-section
+
 namespace ToothpickGrowth.Room.Primary
 namespace JetAddressFacts
 end JetAddressFacts
@@ -512,8 +349,7 @@ theorem address {r : ℕ} {z : ℤ} (rp : 0<r) (live : pascal r z≠0)
     rwa [show p-1+q=r-1 by omega,show ((p-1:ℕ):ℤ)-q=z-1 by omega]
   exact ⟨p,q,sum,diff,locate pp qp lit came⟩
 end ToothpickGrowth.Room.Primary
-end
-section
+
 namespace ToothpickGrowth.Room.Primary
 open RoomSource.Seed RoomSource.Frontier
 def sideInside (M : ℤ) (p : Point) : Prop :=
@@ -551,8 +387,7 @@ theorem sideBarrier {M : ℤ} {p q : Point} (even : M%2=0) (inside : sideInside 
         refine ⟨by omega,by omega,Or.inr (Or.inr ?_)⟩
         omega
 end ToothpickGrowth.Room.Primary
-end
-section
+
 namespace ToothpickGrowth.Room.Primary
 namespace SideRowsFacts
 end SideRowsFacts
@@ -617,8 +452,7 @@ theorem rearLives (s : Seed) (z : ℤ) (low : 0<z) (high : z<2*s.H) (odd : z%2=1
   rw [rt,ry] at val
   exact val ▸ s.alive
 end ToothpickGrowth.Room.Primary
-end
-section
+
 namespace ToothpickGrowth.Room.Primary
 open RoomSource.Seed RoomSource.Frontier
 theorem sideOtherCorners {M : ℤ} {p q : Point} (even : M%2=0) (inside : sideInside M q)
@@ -641,8 +475,7 @@ theorem sideOtherCorners {M : ℤ} {p q : Point} (even : M%2=0) (inside : sideIn
   · exact f p
   · exact b p
 end ToothpickGrowth.Room.Primary
-end
-section
+
 namespace ToothpickGrowth.Room.Primary
 open RoomSource.Seed RoomSource.Frontier
 def obInside (H : ℤ) (p : Point) : Prop :=
@@ -672,8 +505,7 @@ theorem obBarrier {H : ℤ} {p q : Point} (hp : 0<H) (inside : obInside H q)
       · left; omega
       · right; refine ⟨by omega,by omega,Or.inr (Or.inr ?_)⟩; omega
 end ToothpickGrowth.Room.Primary
-end
-section
+
 namespace ToothpickGrowth.Room.Frozen
 open RoomSource.Seed
 structure Script where
@@ -757,8 +589,7 @@ theorem memArrivals {s : Script} {earlier added : Finset Edge} {p u : Point} :
   · rintro ⟨old,ok,one,mem⟩
     exact ⟨p,⟨⟨(RoomSource.Frontier.vertex_iff _ _).mpr ⟨u,mem⟩,old⟩,ok,one⟩,u,mem,rfl,rfl⟩
 end ToothpickGrowth.Room.Frozen
-end
-section
+
 namespace ToothpickGrowth.Room.Frozen.AxialChamber
 namespace AxialEnvelopeFacts
 end AxialEnvelopeFacts
@@ -849,8 +680,7 @@ theorem allTips (h : ℕ) (c : ℤ) (t : ℕ) :
     · exact ⟨hp ▸ a,by simpa [hp,hu] using hd⟩
     · exact ⟨hp ▸ b,by simpa [hp,hu,neg_sub] using reverseHeading hd⟩
 end ToothpickGrowth.Room.Frozen.AxialChamber
-end
-section
+
 namespace ToothpickGrowth.Room.Diamond
 namespace DiamondSlantFacts
 end DiamondSlantFacts
@@ -917,8 +747,7 @@ theorem slantClosed (R : ℤ) (t : ℕ) (z : ℤ) :
       · rw [if_neg (by tauto),halfLineReflection,if_neg side]
     · rw [if_neg (by tauto),if_neg live]
 end ToothpickGrowth.Room.Diamond
-end
-section
+
 namespace ToothpickGrowth.Room.Oblique
 open RoomSource.Seed RoomSource.Frontier
 def axialWave : ℕ → ℤ → ZMod 2
@@ -937,14 +766,12 @@ theorem forcedPascal (s : ℕ) (w : ℤ) :
     have twice : (2:ZMod 2)=0 := by decide
     split_ifs <;> first | omega | ring_nf <;> simp [twice]
 end ToothpickGrowth.Room.Oblique
-end
-section
+
 namespace ToothpickGrowth.Room.Oblique
 open RoomSource.Seed RoomSource.Frontier
 def fromRoom (L : ℤ) (p : Point) : Point := (p.1,L+1-p.2)
 end ToothpickGrowth.Room.Oblique
-end
-section
+
 namespace ToothpickGrowth.Room.Frozen
 open RoomSource.Seed RoomSource.Frontier
 def withCuts (wall : Finset Edge) (jets : ℕ → Finset (Point × Point))
@@ -963,8 +790,7 @@ theorem noReturnOfNoJets {s : Script} {t : ℕ} (empty : (run s t).live=∅)
     have beyond := stop (n+1) (by omega)
     simp [run,advance,accepted,free,offers,ih,beyond,arrivals,vertices]
 end ToothpickGrowth.Room.Frozen
-end
-section
+
 namespace ToothpickGrowth.Room.Frozen.Oblique
 namespace ObliquePropagationFacts
 end ObliquePropagationFacts
@@ -1079,8 +905,7 @@ theorem runInvariant {H : ℕ} {s : Script} (fam : ObFamily H s) (t : ℕ) :
       · refine ⟨(endpoints (es ▸ newsub added)).1,forwardClock early ?_,ph,co⟩
         have h:=ph.1; unfold Adjacent at *; omega
 end ToothpickGrowth.Room.Frozen.Oblique
-end
-section
+
 namespace ToothpickGrowth.Room.Frozen.Oblique
 open RoomSource.Seed RoomSource.Frontier
 theorem frontOld {H : ℕ} {s : Script} (fam : ObFamily H s) {t : ℕ} {e : Edge}
@@ -1148,8 +973,7 @@ theorem acceptance {H : ℕ} {s : Script} (fam : ObFamily H s) {t : ℕ} {e : Ed
     rintro ⟨diag,opp⟩
     exact noCross fam offer diag (Finset.mem_filter.mp opp).1
 end ToothpickGrowth.Room.Frozen.Oblique
-end
-section
+
 namespace ToothpickGrowth.Room.Frozen.Oblique
 namespace ObliqueBirthFacts
 end ObliqueBirthFacts
@@ -1265,8 +1089,7 @@ theorem cardinalTick {H : ℕ} {s : Script} (fam : ObFamily H s) {t : ℕ} {y : 
       rcases mk_cases p q with e|e <;> rw [e] <;> simp
     exact left ((frontEmpty fam beyond).mp ep)
 end ToothpickGrowth.Room.Frozen.Oblique
-end
-section
+
 namespace ToothpickGrowth.Room.Frozen.Oblique
 namespace ObliqueDiagonalFacts
 end ObliqueDiagonalFacts
@@ -1358,8 +1181,7 @@ theorem diagonalTick {H : ℕ} {s : Script} (fam : ObFamily H s) {t : ℕ} (y : 
     rw [a,b]
   · tauto
 end ToothpickGrowth.Room.Frozen.Oblique
-end
-section
+
 namespace ToothpickGrowth.Room.Frozen.Oblique
 namespace ObliqueBandFacts
 end ObliqueBandFacts
@@ -1453,8 +1275,7 @@ theorem jetIff {H t : ℕ} {y z : ℤ} (high : (t:ℤ)+1<y)
       · exact Prod.ext ux (by omega)
       · exact Prod.ext (by dsimp [v];omega) (by dsimp [v]; omega)
 end ToothpickGrowth.Room.Frozen.Oblique
-end
-section
+
 namespace ToothpickGrowth.Room.Frozen.Oblique
 namespace ObliqueFaceFacts
 end ObliqueFaceFacts
@@ -1586,8 +1407,7 @@ theorem physicalFace (H : ℕ) (rear : Finset Edge) (A : ℤ → Bool)
       · rintro ⟨u,live⟩; exact (capped (memArrivals.mp live).2.1).elim
       · rintro ⟨ok,_⟩; exact (capped ok).elim
 end ToothpickGrowth.Room.Frozen.Oblique
-end
-section
+
 namespace ToothpickGrowth.Room.Frozen.Oblique
 namespace ObliquePortraitFacts
 end ObliquePortraitFacts
@@ -1692,8 +1512,7 @@ theorem physicalRecord {H r : ℕ} (rear : Finset Edge) (A : ℤ → Bool)
       · exact conflict _ _ (b ▸ cs.2) (a ▸ prev)
     exact need ▸ live
 end ToothpickGrowth.Room.Frozen.Oblique
-end
-section
+
 namespace ToothpickGrowth.Room.Frozen.Oblique
 namespace ObliqueFlightFacts
 end ObliqueFlightFacts
@@ -1788,8 +1607,7 @@ theorem bothDiagonals {H r : ℕ} (rear : Finset Edge) (A : ℤ → Bool)
     change mkEdge p (p.1+(q.1-p.1),p.2+(q.2-p.2))=mkEdge p q
     congr 1; apply Prod.ext <;> dsimp <;> omega
 end ToothpickGrowth.Room.Frozen.Oblique
-end
-section
+
 namespace ToothpickGrowth.Room.Frozen.Oblique
 namespace ObliqueFenceFacts
 end ObliqueFenceFacts
@@ -1825,8 +1643,7 @@ theorem noFuture {s : Script} {n k : ℕ} {p q : Point}
       have p0 : e∈(run s (n+1)).edges := Finset.mem_union_right _ add
       exact stop ⟨dg,invert ▸ histories s ge p0⟩
 end ToothpickGrowth.Room.Frozen.Oblique
-end
-section
+
 namespace ToothpickGrowth.Room.Frozen.AxialChamber
 open RoomSource.Seed RoomSource.Frontier
 theorem liveInsideCap {h t : ℕ} {c : ℤ} {p u : Point}
@@ -1835,8 +1652,7 @@ theorem liveInsideCap {h t : ℕ} {c : ℤ} {p u : Point}
   | zero => simp [run,initial,oneSide] at live
   | succ t => simpa only [oneSide,insideCap,decide_eq_true_eq] using (memArrivals.mp live).2.1
 end ToothpickGrowth.Room.Frozen.AxialChamber
-end
-section
+
 namespace ToothpickGrowth.Room.Frozen.Horizontal
 namespace HorizontalFacts
 end HorizontalFacts
@@ -1953,8 +1769,7 @@ theorem runSym {H : ℤ} {s : Script} (g : Symmetric H s) (t : ℕ) :
       change (point H p,point H u)∈arrivals s z.edges a ↔ (p,u)∈arrivals s z.edges a
       rw [memArrivals,memArrivals,vertex ih.1,g.allowed,degree added,star added]
 end ToothpickGrowth.Room.Frozen.Horizontal
-end
-section
+
 namespace ToothpickGrowth.Room.Frozen.Mirror
 namespace MirrorCoreFacts
 end MirrorCoreFacts
@@ -2167,8 +1982,7 @@ theorem axisSterile {s : Script} (h : Symmetric s) (c : CleanScript s)
     have hit : mkEdge p u∈add := (neighbor_mk paired.canon _ _).mp (ww ▸ Finset.mem_singleton.mpr mem)
     exact noLineOffers ih (noAxisJets _) _ _ equal (congrArg Prod.snd same) (acceptedOffer hit)
 end ToothpickGrowth.Room.Frozen.Mirror
-end
-section
+
 namespace ToothpickGrowth.Room.Frozen.Mirror
 namespace MirrorHalfFacts
 end MirrorHalfFacts
@@ -2322,8 +2136,7 @@ theorem exactHalf {s : Script} (h : Symmetric s) (c : CleanScript s)
         simp [half,pos,g]
       · simp [half,pos]
 end ToothpickGrowth.Room.Frozen.Mirror
-end
-section
+
 namespace ToothpickGrowth.Room.Frozen.Horizontal
 namespace HorizontalOrdinaryFacts
 end HorizontalOrdinaryFacts
@@ -2382,8 +2195,7 @@ theorem standardSym (H : ℕ) {rear : Finset Edge} (back : Edges H rear) :
   allowed _ := rfl
   allowsEdge _ := rfl
 end ToothpickGrowth.Room.Frozen.Horizontal
-end
-section
+
 namespace ToothpickGrowth.Room.Frozen.AcceptedReplay
 namespace AcceptedReplayFacts
 end AcceptedReplayFacts
@@ -2498,8 +2310,7 @@ theorem runFits {I T} (a b : Script) (start : ℕ)
   | zero => simpa using initial
   | succ t ih => exact step ih (data t)
 end ToothpickGrowth.Room.Frozen.AcceptedReplay
-end
-section
+
 namespace ToothpickGrowth.Room.Frozen.AcceptedReplay
 namespace MatchedReplayFacts
 end MatchedReplayFacts
@@ -2578,8 +2389,7 @@ theorem coupledStep {I T a b ta tb g l} (fit : Fits I T g l) (d : Coupled I T a 
     · simp only [old,(fit.seen inside).mp old,not_true_eq_false,false_and]
     · rw [fit.seen inside,d.allowed inside,coupledStar fit d inside old]
 end ToothpickGrowth.Room.Frozen.AcceptedReplay
-end
-section
+
 namespace ToothpickGrowth.Room.Primary
 open RoomSource.Seed RoomSource.Frontier Frozen
 theorem sideWallDiag {H : ℕ} {p q : Point} (h : sideDiagonal (2*H) p q) :
@@ -2619,8 +2429,7 @@ theorem obWallDiag {H : ℕ} {p q : Point} (h : obDiagonal H p q) :
     exact ⟨y.toNat,Finset.mem_range.mpr (by omega),Finset.mem_insert.mpr (Or.inr
       (Finset.mem_singleton.mpr (by congr 1 <;> apply Prod.ext <;> dsimp [obLip,Prod.swap] <;> omega)))⟩
 end ToothpickGrowth.Room.Primary
-end
-section
+
 namespace ToothpickGrowth.Room.Primary
 namespace WallEvidenceFacts
 end WallEvidenceFacts
@@ -2705,8 +2514,7 @@ theorem obStaticSite {H : ℕ} (hp : 0<H) {p : Point} (on : obVertex H p) :
     | convert hold false using 1; apply Prod.ext <;> dsimp [obLip,obRim,Prod.swap] at * <;> omega
     | convert hold true using 1; apply Prod.ext <;> dsimp [obLip,obRim,Prod.swap] at * <;> omega
 end ToothpickGrowth.Room.Primary
-end
-section
+
 namespace ToothpickGrowth.Room.Frozen.Oblique
 namespace AxialCageFacts
 end AxialCageFacts
@@ -2792,8 +2600,7 @@ theorem capturedAxial (h : ℕ) (hp : 0<h) (M : Point→Bool) (t : ℕ) :
       obtain ⟨rfl,rfl⟩:=endpoints eq (old a rim)
       exact ⟨inner,allowed,by dsimp [Adjacent] at near ⊢;omega,diff.symm⟩
 end ToothpickGrowth.Room.Frozen.Oblique
-end
-section
+
 namespace ToothpickGrowth.Room.Frozen.AcceptedReplay
 open RoomSource.Seed RoomSource.Frontier
 def Direct (I admitted : Point → Prop) (e : Edge) : Prop :=
@@ -2825,8 +2632,7 @@ theorem watchArrival {I admitted W e p} (inside : I p)
   · exact Or.inl (e ▸ inside)
   · exact Or.inr (e ▸ inside)
 end ToothpickGrowth.Room.Frozen.AcceptedReplay
-end
-section
+
 namespace ToothpickGrowth.Room.Frozen.Oblique
 namespace AxialEmitterFacts
 end AxialEmitterFacts
@@ -2866,8 +2672,7 @@ theorem axialEmitter {h t : ℕ} (M : Point→Bool) (hp : 0<h) {e}
     obtain ⟨e,wall,site⟩:=Finset.mem_biUnion.mp (sideStaticSite hp rim)
     exact ⟨p,q,eq,Finset.mem_biUnion.mpr ⟨e,walls t wall,site⟩,allowed⟩
 end ToothpickGrowth.Room.Frozen.Oblique
-end
-section
+
 namespace ToothpickGrowth.Room.Primary
 open RoomSource.Seed RoomSource.Frontier
 def obTangent (H : ℤ) (a b : Point) : Prop :=
@@ -2896,8 +2701,7 @@ theorem obOtherCorners {H : ℤ} {p q : Point} (size : 2≤H) (inside : obInside
   · right; left; dsimp [obDiagonal,roofDiagonal,Prod.swap]; omega
   · right; right; right; dsimp [obTangent]; omega
 end ToothpickGrowth.Room.Primary
-end
-section
+
 namespace ToothpickGrowth.Room.Frozen.Oblique
 namespace ObliqueVerticesNowFacts
 end ObliqueVerticesNowFacts
@@ -2926,8 +2730,7 @@ theorem occupiedBit {H t : ℕ} (rear : Finset Edge) (A : ℤ → Bool)
     obtain ⟨u,pair⟩:=(physicalFace H rear A down back pos stop y high).mpr ⟨cap,wave⟩
     exact ((runInvariant (limitedFamily H rear A) t).active _ _ pair).reached
 end ToothpickGrowth.Room.Frozen.Oblique
-end
-section
+
 namespace ToothpickGrowth.Room.Frozen.Oblique
 open RoomSource.Seed RoomSource.Frontier
 open ToothpickGrowth.Room.Primary
@@ -2984,8 +2787,7 @@ theorem sourceOfFresh {H t : ℕ} (rear : Finset Edge) (A : ℤ → Bool) {p u}
   · exact ⟨withinRegion,source⟩
   · exact (new old).elim
 end ToothpickGrowth.Room.Frozen.Oblique
-end
-section
+
 namespace ToothpickGrowth.Room.Frozen.Oblique
 namespace ObliqueExteriorFacts
 end ObliqueExteriorFacts
@@ -3020,16 +2822,14 @@ theorem exteriorRecord {H r : ℕ} (rear : Finset Edge) (A : ℤ → Bool)
     show y+1-H-1= -((r-1:ℕ):ℤ) by dsimp [y];omega]
   exact ⟨cap,by omega,extremal _,extremal _⟩
 end ToothpickGrowth.Room.Frozen.Oblique
-end
-section
+
 namespace ToothpickGrowth.Room.Frozen.Oblique
 open RoomSource.Seed RoomSource.Frontier
 open ToothpickGrowth.Room.Oblique (fromRoom)
 def inWing (p : Point) : Prop := p.1≤2*p.2
 def onLip (p : Point) : Prop := p.2=(p.1-1)/2
 end ToothpickGrowth.Room.Frozen.Oblique
-end
-section
+
 namespace ToothpickGrowth.Room.Frozen.Oblique
 namespace ObliqueWingRimFacts
 end ObliqueWingRimFacts
@@ -3058,8 +2858,7 @@ theorem lipMarked {H : ℕ} (rear : Finset Edge) (A : ℤ→Bool)
     (tm ▸ allowed.2) (w ▸ westBit _)
   rwa [tm] at got
 end ToothpickGrowth.Room.Frozen.Oblique
-end
-section
+
 namespace ToothpickGrowth.Room.Frozen.Oblique
 open RoomSource.Seed RoomSource.Frontier
 open ToothpickGrowth.Room.Primary
@@ -3109,8 +2908,7 @@ theorem nativeEnclosure {H : ℕ} (hp : 0<H) (A : ℤ→Bool) (t : ℕ) :
         · exact obWallDiag l
         · rw [mk_swap];exact obWallDiag r
 end ToothpickGrowth.Room.Frozen.Oblique
-end
-section
+
 namespace ToothpickGrowth.Room.Frozen.AxialChamber
 namespace HiddenRoofFacts
 end HiddenRoofFacts
@@ -3200,8 +2998,7 @@ theorem oneSideWithRoof (h : ℕ) (c : ℤ) (trim : c≤2*(h:ℤ)-1) (t : ℕ) :
         simp [vertices,Finset.union_biUnion] at below ⊢;tauto
       · simp [gate]
 end ToothpickGrowth.Room.Frozen.AxialChamber
-end
-section
+
 namespace ToothpickGrowth.Room.Frozen.Horizontal
 namespace UpperHalfFacts
 end UpperHalfFacts
@@ -3263,8 +3060,7 @@ theorem crossRun (H : ℤ) (a b : Script) (walls : RelEdges H a.walls b.walls)
     · intro p u;change (_,_)∈arrivals a (run a t).edges _ ↔ (p,u)∈arrivals b (run b t).edges _
       rw [memArrivals,memArrivals,crossSites ih.1,allow,crossDegree ad,crossStar ad]
 end ToothpickGrowth.Room.Frozen.Horizontal
-end
-section
+
 namespace ToothpickGrowth.Room.Frozen.AxialMidpoint
 theorem dyadicGap {j k U V : ℕ} (gridU : 2*2^j∣U) (gridV : 2*2^j∣V)
     (sooner : U+V+2^j<2^k) : U+V+2*2^j≤2^k := by
@@ -3297,8 +3093,7 @@ theorem signedCloses {j k U V : ℕ} (g : 2*2^j∣U) (f : 2*2^j∣V)
   have pp : 0<(2:ℕ)^j := by positivity
   omega
 end ToothpickGrowth.Room.Frozen.AxialMidpoint
-end
-section
+
 namespace ToothpickGrowth.Room.Primary.Shift
 open RoomSource.Seed RoomSource.Frontier Frozen
 def put (o p : Point) : Point := (o.1+p.1,o.2+p.2)
@@ -3406,8 +3201,7 @@ theorem runImage (o : Point) (P : Script) (t : ℕ) : run (script o P) t=state o
       rw [memArrivals,memArrivals,occupied,degree,star]
       simp [script]
 end ToothpickGrowth.Room.Primary.Shift
-end
-section
+
 namespace ToothpickGrowth.Room.Frozen.Oblique.Acute
 namespace ObliqueWingWatchFacts
 end ObliqueWingWatchFacts
@@ -3472,8 +3266,7 @@ theorem cutShape {H : ℕ} {p q : Point} (out : rank H p<0) (inn : 0≤rank H q)
   · dsimp [rank] at *;omega
   · apply Prod.ext <;> dsimp <;> omega
 end ToothpickGrowth.Room.Frozen.Oblique.Acute
-end
-section
+
 namespace ToothpickGrowth.DiamondPortal
 namespace SlantMotifFacts
 end SlantMotifFacts
@@ -3532,8 +3325,7 @@ theorem motif (s : ℕ) (p : ℤ) :
     ring_nf
     rw [show (2:ZMod 2)=0 by decide,mul_zero,add_zero]
 end ToothpickGrowth.DiamondPortal
-end
-section
+
 namespace ToothpickGrowth.DiamondPortal
 theorem runTriangle (f : ℕ→ℤ→ZMod 2) (a : ℤ) (w : ℕ)
     (first : f 0 (a-1)=0) (last : f 0 (a+w)=0)
@@ -3567,8 +3359,7 @@ theorem runTriangle (f : ℕ→ℤ→ZMod 2) (a : ℤ) (w : ℕ)
       rw [step (k+1) room _ (by omega) (by omega),empty _ (by omega) (by omega),
         empty _ (by omega) (by omega),zero_add]
 end ToothpickGrowth.DiamondPortal
-end
-section
+
 namespace ToothpickGrowth.DiamondPortal
 open ToothpickGrowth.Room ToothpickGrowth.Room.Diamond
 theorem signedStep (n : ℕ) (p : ℤ) :
@@ -3601,8 +3392,7 @@ theorem planarTriangle (a q : ℤ) (w : ℕ) (after : (w:ℤ)≤a+q)
   rw [show q-((j+1:ℕ):ℤ)=q-j-1 by omega]
   exact planarBack i (q-j) (by omega)
 end ToothpickGrowth.DiamondPortal
-end
-section
+
 namespace ToothpickGrowth.DiamondPortal
 open RoomSource.Seed
 open ToothpickGrowth.Room.Frozen
@@ -3628,8 +3418,7 @@ theorem diamondRecords {d : ℤ} {t : ℕ} {p u : Point}
   change (p,u)∈arrivals (diamond d) earlier add at mem
   simpa [diamond,allowedDiamond] using (memArrivals.mp mem).2.1
 end ToothpickGrowth.DiamondPortal
-end
-section
+
 namespace ToothpickGrowth.DiamondPortal
 open RoomSource.Seed RoomSource.Frontier
 open ToothpickGrowth.Room ToothpickGrowth.Room.Frozen ToothpickGrowth.Room.Frozen.AxialChamber
@@ -3712,8 +3501,7 @@ theorem eastArrival (d : ℤ) (t : ℕ) {p u : Point} (tip : (p,u)∈(run (diamo
   unfold heading at head
   split at head <;> rename_i ck <;> simp only [ck,if_true,if_false] <;> omega
 end ToothpickGrowth.DiamondPortal
-end
-section
+
 namespace ToothpickGrowth.DiamondPortal
 namespace DiamondAcceptFacts
 end DiamondAcceptFacts
@@ -3807,8 +3595,7 @@ theorem eastAccept {d : ℤ} {t : ℕ} {p : Point} {y : ℤ}
   rintro ⟨dg,fc⟩
   exact neverSimultaneous em dg (Finset.mem_filter.mp fc).1
 end ToothpickGrowth.DiamondPortal
-end
-section
+
 namespace ToothpickGrowth.DiamondPortal
 namespace DiamondEastFacts
 end DiamondEastFacts
@@ -3993,8 +3780,7 @@ theorem physicalEastClosed (d : ℤ) (wide : 4≤d) (t : ℕ) (y : ℤ) :
       if (t:ℤ)+|y|<d-2 then pascal ((t+1)/2+1) y else 0 :=
   (physicalEast d wide t y).trans (Diamond.frontClosed _ _ _)
 end ToothpickGrowth.DiamondPortal
-end
-section
+
 namespace ToothpickGrowth.DiamondPortal
 namespace DiamondSlantStepFacts
 end DiamondSlantStepFacts
@@ -4102,8 +3888,7 @@ theorem upperNeighbor {d : ℤ} {t : ℕ} {q : Point} (top : onUpper (t+1) q) (v
     rw [mk_swap]
     exact acceptUpper live here top shape
 end ToothpickGrowth.DiamondPortal
-end
-section
+
 namespace ToothpickGrowth.DiamondPortal
 namespace DiamondSlantProfileFacts
 end DiamondSlantProfileFacts
@@ -4233,7 +4018,7 @@ theorem physicalSigned (d : ℤ) (wide : 4≤d) (r : ℕ) (i j : ℤ) (clock : i
     · simp only [inLong,inTrans,false_and,true_and,if_true,if_false]
   · simp only [inLong,false_and,if_false]
 end ToothpickGrowth.DiamondPortal
-end
+
 section
 namespace ToothpickGrowth.DiamondPortal
 namespace DiamondRouterFacts
@@ -4459,7 +4244,6 @@ theorem departureType {d : ℤ} {t : ℕ} {p u q : Point} (live : (p,u)∈(run (
       unfold supportSum at *; dsimp at *; omega
 end ToothpickGrowth.DiamondPortal
 end
-section
 namespace ToothpickGrowth.Room.Frozen.Oblique.Acute
 open RoomSource.Seed RoomSource.Frontier
 open ToothpickGrowth.Room.Primary
@@ -4510,16 +4294,14 @@ theorem parentInitiallyVacant {H : ℕ} (hp : 2≤H) {p : Point} (inn : interior
     dsimp [interior,gate,wing] at inn
     omega
 end ToothpickGrowth.Room.Frozen.Oblique.Acute
-end
-section
+
 namespace ToothpickGrowth.Room.Frozen.Oblique.Acute
 open RoomSource.Seed RoomSource.Frontier
 open ToothpickGrowth.Room.Primary
 open ToothpickGrowth.DiamondPortal
 def placedDiamond (H : ℕ) := Shift.script (origin H) (diamond ((H:ℤ)+2))
 end ToothpickGrowth.Room.Frozen.Oblique.Acute
-end
-section
+
 namespace ToothpickGrowth.DiamondPortal
 namespace SlantRunsFacts
 end SlantRunsFacts
@@ -4640,8 +4422,7 @@ theorem decoratedBlock (h u v r i : ℕ) (wide : 2 ≤ 2^h)
     change (s < H) ↔ (r=0 ∨ (2 ≤ r ∧ r<2*H) ∨ r=2*H+1)
     dsimp [s]; omega
 end ToothpickGrowth.DiamondPortal
-end
-section
+
 namespace ToothpickGrowth.Room.Frozen.Mirror
 namespace MirrorObliqueFacts
 end MirrorObliqueFacts
@@ -4771,8 +4552,7 @@ theorem halfOblique (w : ℕ) (P : Point→Bool) (symm : ∀ p, P p.swap=P p) (t
   exact ⟨axisSterile spec clean off (fun n => (inlet n).noLine) t,
     exactHalf spec clean off (fun n => (inlet n).noLine) small (fun n => (inlet n).small) t⟩
 end ToothpickGrowth.Room.Frozen.Mirror
-end
-section
+
 namespace ToothpickGrowth.DiamondPortal
 namespace SmallObliqueFacts
 end SmallObliqueFacts
@@ -4860,8 +4640,7 @@ theorem interstitialSilent (w : ℕ) (width : w≤3) (P : Point→Bool) (symm : 
       exact fresh (Finset.mem_biUnion.mpr ⟨a,closed t ae,ap⟩)
     · exact (halfOblique w P symm (t+1)).1 p u m axis
 end ToothpickGrowth.DiamondPortal
-end
-section
+
 namespace ToothpickGrowth.DiamondPortal
 namespace SignedBoundaryFacts
 end SignedBoundaryFacts
@@ -4971,8 +4750,7 @@ theorem signedDecorated (h u v r : ℕ) (i : ℤ) (wide : 2 ≤ 2^h)
     · have ci : i= -1 := by omega
       rw [ci,fringe.2.2,if_pos (Or.inr (Or.inl ⟨by omega,by omega⟩)),firstCell]
 end ToothpickGrowth.DiamondPortal
-end
-section
+
 namespace ToothpickGrowth.DiamondPortal
 namespace DiamondOuterLipFacts
 end DiamondOuterLipFacts
@@ -5045,8 +4823,7 @@ theorem lowerRimTurns (d : ℤ) (wide : 4≤d) (s : ℕ) (cap : 3*(s:ℤ)+3<d-2)
       (by dsimp [p]) (by dsimp [p])
     exact Finset.mem_filter.mpr ⟨Finset.mem_filter.mpr ⟨off,rfl,free,fun h => Bool.false_ne_true (plain.symm.trans h.1)⟩,fun h => Bool.false_ne_true (plain.symm.trans h.1)⟩
 end ToothpickGrowth.DiamondPortal
-end
-section
+
 namespace ToothpickGrowth.Room.Frozen.Oblique.Acute
 namespace ObliqueWingPortsFacts
 end ObliqueWingPortsFacts
@@ -5078,8 +4855,7 @@ theorem diamondRimTime {H t : ℕ} (big : 4≤H) {p u : Point}
       exact (memArrivals.mp lit).1 (Finset.mem_biUnion.mpr ⟨e,hist previous mem,site⟩)
     · exact (diamondRecords lit).2.2.2.2 initial
 end ToothpickGrowth.Room.Frozen.Oblique.Acute
-end
-section
+
 namespace ToothpickGrowth.Room.Frozen.Oblique.Acute
 namespace ObliqueWingGhostFacts
 end ObliqueWingGhostFacts
@@ -5120,8 +4896,7 @@ theorem diamondGhost (d : ℤ) (t : ℕ) (u : Point) : (((-2,-1),u):Point×Point
     · exact veto ⟨by decide,walls t (by decide : oppDiag (mkEdge (-2,-1) (-3,0))∈oldCross)⟩
     · exact veto ⟨by decide,walls t (by decide : oppDiag (mkEdge (-2,-1) (-1,-2))∈oldCross)⟩
 end ToothpickGrowth.Room.Frozen.Oblique.Acute
-end
-section
+
 namespace ToothpickGrowth.DiamondPortal
 namespace DiamondAxialBirthFacts
 end DiamondAxialBirthFacts
@@ -5198,7 +4973,7 @@ theorem firstAxialWall {d : ℤ} (wide : 4≤d) (s : Seed) (rp : 2 ≤ s.r) (p :
       · rw [show s.y+y=s.y+k by omega]; exact lit.1
       · rw [show s.y+y=s.y+2*s.H-k by omega]; exact lit.2
 end ToothpickGrowth.DiamondPortal
-end
+
 section
 namespace ToothpickGrowth.DiamondPortal
 namespace DiamondAxialGeometryFacts
@@ -5345,7 +5120,6 @@ theorem eastWallEmit (d : ℤ) (wide : 4≤d) (s : Seed) (rp : 2 ≤ s.r) (t : �
   next => simp at port
 end ToothpickGrowth.DiamondPortal
 end
-section
 namespace ToothpickGrowth.DiamondPortal
 namespace DiamondAxialPortsFacts
 end DiamondAxialPortsFacts
@@ -5456,8 +5230,7 @@ theorem axialWallEntry (d : ℤ) (wide : 4≤d) (s : Seed) (rp : 2 ≤ s.r) (t :
   push_cast
   omega
 end ToothpickGrowth.DiamondPortal
-end
-section
+
 namespace ToothpickGrowth.DiamondPortal
 namespace DiamondEmittersFacts
 end DiamondEmittersFacts
@@ -5536,8 +5309,7 @@ theorem signedEmitters (d : ℤ) (wide : 4≤d) (r : ℕ) (i j : ℤ)
   rw [sc,num,pl,sl] at right
   exact ⟨left,right⟩
 end ToothpickGrowth.DiamondPortal
-end
-section
+
 namespace ToothpickGrowth.DiamondPortal
 open RoomSource.Seed
 open ToothpickGrowth.Room ToothpickGrowth.Room.Frozen
@@ -5601,8 +5373,7 @@ theorem runWallFans (d : ℤ) (wide : 4≤d) (a q : ℤ) (w : ℕ) (after : (w:�
     have back:=(planarTriangle a q w after first last run k kp kw).1
     exact signedFan d wide _ _ _ (by omega) back
 end ToothpickGrowth.DiamondPortal
-end
-section
+
 namespace ToothpickGrowth.DiamondPortal
 namespace DiamondSlantWallsFacts
 end DiamondSlantWallsFacts
@@ -5653,8 +5424,7 @@ theorem admittedRoofSource {d : ℤ} {p q : Point} (neStep : q=ne p)
   dsimp at *
   omega
 end ToothpickGrowth.DiamondPortal
-end
-section
+
 namespace ToothpickGrowth.DiamondPortal
 namespace DiamondBirthFacts
 end DiamondBirthFacts
@@ -5784,8 +5554,7 @@ theorem signedWallFirst (d : ℤ) (wide : 4≤d) (a q : ℤ) (w : ℕ) (wp : 0<w
     apply useCell (a+k-1) (q-k) (by omega) lit
     rw [eq]; dsimp [slantChart,upperPt]; ext <;> ring
 end ToothpickGrowth.DiamondPortal
-end
-section
+
 namespace ToothpickGrowth.DiamondPortal
 namespace DiamondEntryFacts
 end DiamondEntryFacts
@@ -5874,7 +5643,7 @@ theorem wallEntry (h : Hole) (d : ℤ) (wide : 4≤d) (t : ℕ) (p q u : Point)
     Finset.mem_singleton,Prod.mk.injEq,Prod.swap]
   omega
 end ToothpickGrowth.DiamondPortal
-end
+
 section
 namespace ToothpickGrowth.DiamondPortal
 namespace DiamondSocketsFacts
@@ -6120,7 +5889,6 @@ theorem wallTangent (h : Hole) (d : ℤ) (wide : 4≤d) (t : ℕ) (p v u : Point
   omega
 end ToothpickGrowth.DiamondPortal
 end
-section
 namespace ToothpickGrowth.DiamondPortal
 namespace DiamondCalibrationFacts
 end DiamondCalibrationFacts
@@ -6218,8 +5986,7 @@ theorem beforePlateau (d : ℤ) (t : ℕ) {p q : Point}
     have bound:=(allDiamondTips d t prior).1.2.1
     rcases in_mk_edge eq with ⟨l,r⟩|⟨l,r⟩ <;> rw [l] at bound <;> dsimp [supportSum] at * <;> omega
 end ToothpickGrowth.DiamondPortal
-end
-section
+
 namespace ToothpickGrowth.DiamondPortal
 namespace DiamondWatchFacts
 end DiamondWatchFacts
@@ -6336,8 +6103,7 @@ theorem watchEntry (h : Hole) (d : ℤ) (wide : 4≤d) (t : ℕ) (p q u : Point)
   · exact wallTangent h d wide t p q u (Or.inl tg) gp live dir
   · exact wallTangent h d wide t p q u (Or.inr tg) gp live dir
 end ToothpickGrowth.DiamondPortal
-end
-section
+
 namespace ToothpickGrowth.DiamondPortal
 open RoomSource.Seed RoomSource.Frontier
 open ToothpickGrowth.Room ToothpickGrowth.Room.Frozen ToothpickGrowth.Room.Primary
@@ -6414,8 +6180,7 @@ theorem parentAcceptsFree (h : Hole) (d : ℤ) (t : ℕ) {e : Edge}
   rintro ⟨dg,cross⟩
   exact neverSimultaneous (Finset.mem_filter.mp real).1 dg (Finset.mem_filter.mp cross).1
 end ToothpickGrowth.DiamondPortal
-end
-section
+
 namespace ToothpickGrowth.DiamondPortal
 namespace DiamondTraceFacts
 end DiamondTraceFacts
@@ -6569,8 +6334,7 @@ theorem childArrival (h : Hole) (d : ℤ) (t : ℕ) {e : Edge} {p : Point}
       | succ n ih => exact fun _ m => Finset.mem_union_left _ (ih m)
     exact ⟨a,b,eq,gate,Finset.mem_biUnion.mpr ⟨g,includes t old,ends⟩⟩
 end ToothpickGrowth.DiamondPortal
-end
-section
+
 namespace ToothpickGrowth.DiamondPortal.East
 namespace DiamondAxialTransferFacts
 end DiamondAxialTransferFacts
@@ -6877,8 +6641,7 @@ theorem axialLive (h : Chamber) (d : ℤ) (wide : 4≤d) (t : ℕ) (p u : Point)
   obtain ⟨_,_,tips⟩:=runFits (h.outer d) (h.child d) h.start (DiamondAxialTransferFacts.ready h d) (axialEvidence h d wide) t
   exact (localTip h d _ p u).symm.trans (tips inside)
 end ToothpickGrowth.DiamondPortal.East
-end
-section
+
 namespace ToothpickGrowth.DiamondPortal
 def baseX (I J h : ℤ) := 2*(I+J+h)-4
 def cap (d I J h : ℤ) := d-3*I-J-h+2
@@ -6901,8 +6664,7 @@ theorem cutTypes {d I J h : ℤ} (hp : 0<h) (hd : 2*h∣d) (ih : 2*h∣I) (jh : 
 theorem fullDeadline {d I J h : ℤ} (a : 3*h+2≤cap d I J h) (b : 3*h+2≤cap d J I h) :
     baseX I J h + 2*h ≤ d-4 := by unfold baseX cap at *; omega
 end ToothpickGrowth.DiamondPortal
-end
-section
+
 namespace ToothpickGrowth.DiamondPortal.East
 namespace EastCutsFacts
 end EastCutsFacts
@@ -7011,8 +6773,7 @@ theorem silentAfter (h : ℕ) (P : Point→Bool) (empty : (run (room h P) (2*h))
   have outside : ¬(4≤n ∧ n≤2*h ∧ n%2=0) := by omega
   simp [room,withCuts,axialJets,outside,unoriented]
 end ToothpickGrowth.DiamondPortal.East
-end
-section
+
 namespace ToothpickGrowth.DiamondPortal.East
 namespace EastBudgetFacts
 end EastBudgetFacts
@@ -7040,8 +6801,7 @@ theorem looseBudget (h : Chamber) (k : ℕ) (d : ℤ) (loose : 3*(2*(2^k:ℤ))+3
   dsimp [cap]; omega
 def bonus (delta : ℤ) : ℕ := if delta=0 then 2 else 3
 end ToothpickGrowth.DiamondPortal.East
-end
-section
+
 namespace ToothpickGrowth.DiamondPortal
 open RoomSource.Seed RoomSource.Frontier
 open ToothpickGrowth.Room ToothpickGrowth.Room.Frozen ToothpickGrowth.Room.Primary
@@ -7084,8 +6844,7 @@ theorem descendantStays (h : Hole) (d : ℤ) (wide : 4≤d) {start t : ℕ} {roo
       have neighbor:=(memArrivals.mp tip).2.2.2
       exact blk ((neighbor_mk (fun _ => acceptedCanon) _ _).mp neighbor)
 end ToothpickGrowth.DiamondPortal
-end
-section
+
 namespace ToothpickGrowth.DiamondPortal.East
 namespace EastAddressedFacts
 end EastAddressedFacts
@@ -7156,8 +6915,7 @@ theorem risingPort (d : ℤ) (wide : 4≤d) (t : ℕ) (p u q : Point)
   · change sideInside (2*seed.H) b
     dsimp [sideInside,b,age]; omega
 end ToothpickGrowth.DiamondPortal.East
-end
-section
+
 namespace ToothpickGrowth.DiamondPortal
 namespace DiamondAgreementFacts
 end DiamondAgreementFacts
@@ -7271,8 +7029,7 @@ theorem signedLive (h : Hole) (d : ℤ) (wide : 4≤d) (t : ℕ) (p u : Point)
   obtain ⟨_,_,tips⟩:=runFits (h.outer d) (h.child d) h.start (ready h d) (signedEvidence h d wide) t
   exact (localTip h d _ p u).symm.trans (tips inside)
 end ToothpickGrowth.DiamondPortal
-end
-section
+
 namespace ToothpickGrowth.DiamondPortal
 open ToothpickGrowth.Room.Primary
 structure SignedRun (i q : ℤ) where
@@ -7364,8 +7121,7 @@ theorem blockAddress (h v : ℕ) (i : ℤ) (wide : 2 ≤ 2^h)
   apply le_trans (by omega : (w:ℤ) ≤ a+2*(H:ℤ))
   exact add_le_add_right (mul_le_mul_of_nonneg_left hz (by decide : (0:ℤ)≤2)) a
 end ToothpickGrowth.DiamondPortal
-end
-section
+
 namespace ToothpickGrowth.DiamondPortal
 namespace ShortRunAddressFacts
 end ShortRunAddressFacts
@@ -7480,8 +7236,7 @@ theorem twiceOddAddress (m : ℕ) (i : ℤ) (lit : planar i (2*(2*m+1):ℕ)=1)
     ∃ r : SignedRun i (2*(2*m+1):ℕ), r.width ≤ 3 :=
   shortRun (c:=2) (by decide) (by decide) (twiceOddSigned m) lit prev
 end ToothpickGrowth.DiamondPortal
-end
-section
+
 namespace ToothpickGrowth.DiamondPortal
 namespace SignedAddressFacts
 end SignedAddressFacts
@@ -7565,8 +7320,7 @@ theorem exceptionalNoBirth (d : ℤ) (t : ℕ) (i : ℤ) (inRun : -3 < i ∧ i <
   dsimp [upperPt] at bound
   omega
 end ToothpickGrowth.DiamondPortal
-end
-section
+
 namespace ToothpickGrowth.DiamondPortal
 namespace DiamondAddressedFacts
 end DiamondAddressedFacts
@@ -7725,8 +7479,7 @@ theorem upperAddress (d : ℤ) (wide : 4 ≤ d) (t : ℕ) (p u q : Point)
       rw [row,show i+3-3=i by ring,show j-3+3=j by ring,show j-3+(i+3)=i+j by ring,tk,site,←dest] at hit
       exact hit
 end ToothpickGrowth.DiamondPortal
-end
-section
+
 namespace ToothpickGrowth.DiamondPortal
 namespace DiamondCutsFacts
 end DiamondCutsFacts
@@ -7835,8 +7588,7 @@ theorem noneTransverse (h : Hole) (d : ℤ) (empty : (h.w:ℤ) < h.slit) (t : �
   dsimp [obInside] at loc
   omega
 end ToothpickGrowth.DiamondPortal
-end
-section
+
 namespace ToothpickGrowth.DiamondPortal
 namespace DiamondBudgetFacts
 end DiamondBudgetFacts
@@ -7904,8 +7656,7 @@ theorem dyadicBudget (h : Hole) (n k u v : ℕ) (delta : ℤ) (off : delta=0 ∨
       rw [intercept,we]; change 4*(2*H-2) ≤ _; rcases off with rfl|rfl <;> linarith
   · rw [clock,we]; change 8*H*((u:ℤ)+v)+4*H-2+2*(2*H-2) ≤ _; linarith
 end ToothpickGrowth.DiamondPortal
-end
-section
+
 namespace ToothpickGrowth.DiamondPortal
 namespace SignedRetirementFacts
 end SignedRetirementFacts
@@ -8022,7 +7773,7 @@ theorem upperSectorDone (n : ℕ) (delta : ℤ) (off : delta=0 ∨ delta=2)
   change (run (h.child d) tau).live=∅ at dead
   rw [dead] at localSite; exact Finset.notMem_empty _ localSite
 end ToothpickGrowth.DiamondPortal
-end
+
 section
 namespace ToothpickGrowth.DiamondPortal.East
 namespace EastLineageFacts
@@ -8113,7 +7864,6 @@ theorem reflectMove {p q u : Point}
   all_goals simp [branchDirs,x,y,neg] at move ⊢ <;> omega
 end ToothpickGrowth.DiamondPortal
 end
-section
 namespace ToothpickGrowth.DiamondPortal
 open RoomSource.Seed RoomSource.Frontier
 open ToothpickGrowth.Room ToothpickGrowth.Room.Frozen ToothpickGrowth.Room.Primary
@@ -8171,8 +7921,7 @@ theorem upperMidpointDone (k : ℕ) (d : ℤ) (wide : 4≤d) (loose : 3*(2*(2^k:
     exact afterLast h.w _ (full j h.w jp size lifetime.2) tau (by omega)
   rw [dead] at inside; exact Finset.notMem_empty _ inside
 end ToothpickGrowth.DiamondPortal
-end
-section
+
 namespace ToothpickGrowth.DiamondPortal
 open RoomSource.Seed RoomSource.Frontier
 open ToothpickGrowth.Room ToothpickGrowth.Room.Frozen
@@ -8212,8 +7961,7 @@ theorem allOnFaces (d : ℤ) (wide : 4≤d) (t : ℕ) (eastDone : EastClosed d t
       roof ev reflected (((diamondReflection _ _).2 _ _).mpr first) (fun hit=>delay (reflectHull.mp hit))
       (reflectHistory tail) (((diamondReflection _ _).2 _ _).mpr tip)
 end ToothpickGrowth.DiamondPortal
-end
-section
+
 namespace ToothpickGrowth.DiamondPortal
 namespace DiamondLastFrontFacts
 end DiamondLastFrontFacts
@@ -8256,8 +8004,7 @@ theorem facesGone (n : ℕ) (large : 4 ≤ (2:ℕ)^n) (delta : ℤ) (off : delta
   · dsimp [Diamond.supportSum] at upper; rw [pow_succ] at lim; rw [pow_succ] at upper; omega
   · dsimp [Diamond.supportSum] at lower; rw [pow_succ] at lim; rw [pow_succ] at lower; omega
 end ToothpickGrowth.DiamondPortal
-end
-section
+
 namespace ToothpickGrowth.DiamondPortal
 open RoomSource.Seed RoomSource.Frontier
 open ToothpickGrowth.Room ToothpickGrowth.Room.Frozen
@@ -8274,8 +8021,7 @@ theorem looseTerminal (k : ℕ) (d : ℤ) (wide : 4≤d) (loose : 3*(2*(2^k:ℤ)
   · apply upperMidpointDone k d wide loose
     intro j w hp ww small; rw [noCrop]; exact ob j w hp ww small
 end ToothpickGrowth.DiamondPortal
-end
-section
+
 namespace ToothpickGrowth.Room.Frozen.Oblique
 namespace ObliqueBirthCoverageFacts
 end ObliqueBirthCoverageFacts
@@ -8312,8 +8058,7 @@ theorem originOfUnoccupied {H t : ℕ} (rear : Finset Edge) (A : ℤ → Bool)
     exact new (swap ▸ (field.vertex _).mpr older)
   · exact (new older).elim
 end ToothpickGrowth.Room.Frozen.Oblique
-end
-section
+
 namespace ToothpickGrowth.Room.Frozen.Mirror
 open RoomSource.Seed RoomSource.Frontier
 theorem canonicalRear (w : ℕ) : Edges (obRear w) := by
@@ -8346,8 +8091,7 @@ theorem canonicalRoofs (w : ℕ) : Edges (obRoofs w) := by
     · rw [Finset.mem_singleton.mp eq,flipMk]
       exact Finset.mem_insert_self _ _
 end ToothpickGrowth.Room.Frozen.Mirror
-end
-section
+
 namespace ToothpickGrowth.Room.Frozen.Oblique
 open RoomSource.Seed RoomSource.Frontier
 open ToothpickGrowth.Room.Frozen.Mirror
@@ -8365,8 +8109,7 @@ theorem mirrorData {H : ℕ} (rear : Finset Edge) (A : ℤ→Bool) (walls : Edge
   have start : NoAxis sc.seeds := by intro p u m;simp [sc,limited,withCuts] at m
   exact ⟨(cleanRun spec clean t).edges,axisSterile spec clean start (fun n=>(inlet n).noLine) t⟩
 end ToothpickGrowth.Room.Frozen.Oblique
-end
-section
+
 namespace ToothpickGrowth.Room.Frozen.Oblique.Acute
 open RoomSource.Seed RoomSource.Frontier
 open ToothpickGrowth.Room.Primary AcceptedReplay
@@ -8419,8 +8162,7 @@ theorem trackedMinX {H : ℕ} {p q : Point} (w : tracked H (mkEdge p q)) : 1≤p
   · rw [opp_mk] at d
     rcases mk_cases (p.1,q.2) (q.1,p.2) with eq|eq <;> rw [eq] at d <;> rcases d.2.2 with i|i <;> have h:=i.2.1 <;> dsimp at h <;> omega
 end ToothpickGrowth.Room.Frozen.Oblique.Acute
-end
-section
+
 namespace ToothpickGrowth.Room.Frozen.Oblique.Acute
 open RoomSource.Seed RoomSource.Frontier
 open ToothpickGrowth.Room.Primary AcceptedReplay
@@ -8476,8 +8218,7 @@ theorem placedAccepts {H t : ℕ} {e} (f : e∈free (placedDiamond H) (t+1) (run
   rintro ⟨dia,opp⟩
   exact neverSimultaneous (Finset.mem_filter.mp f).1 dia (Finset.mem_filter.mp opp).1
 end ToothpickGrowth.Room.Frozen.Oblique.Acute
-end
-section
+
 namespace ToothpickGrowth.Room.Frozen.Oblique
 namespace ObliqueWingEntryFacts
 end ObliqueWingEntryFacts
@@ -8506,8 +8247,7 @@ theorem wingLipTime {H t : ℕ} (A : ℤ→Bool) (down : ∀ {x y:ℤ},x≤y→A
     have le : (fromRoom H p).1.toNat≤t := by dsimp [fromRoom];omega
     exact (memArrivals.mp live).1 (Finset.mem_biUnion.mpr ⟨e,monotone _ le old,s⟩)
 end ToothpickGrowth.Room.Frozen.Oblique
-end
-section
+
 namespace ToothpickGrowth.Room.Frozen.Oblique.Acute
 open RoomSource.Seed RoomSource.Frontier
 open ToothpickGrowth.Room.Primary AcceptedReplay
@@ -8548,8 +8288,7 @@ theorem obTurnAfterLip {H n : ℕ} (hp : 0<H) (A : ℤ→Bool)
   have real:=headed (limitedFamily H (obRear H) A) live clock upper
   exact boundaryTurn lo lip wing clock ((runInvariant (limitedFamily H (obRear H) A) n).active _ _ live).timed.1 real.1 real.2.1 real.2.2 turn
 end ToothpickGrowth.Room.Frozen.Oblique.Acute
-end
-section
+
 namespace ToothpickGrowth.Room.Frozen.Oblique.Acute
 namespace ObliqueWingDiamondTurnFacts
 end ObliqueWingDiamondTurnFacts
@@ -8613,8 +8352,7 @@ theorem diamondTurnAfterLip {H t : ℕ} (big : 4≤H) {p u q : Point}
     have part:=orient.2.2.2.2;rw [if_neg (by omega : ¬t%2=0)] at part;exact part.2
   exact boundaryTurn lo lip wing clock near head.1 head.2 odd turn
 end ToothpickGrowth.Room.Frozen.Oblique.Acute
-end
-section
+
 namespace ToothpickGrowth.Room.Frozen.Oblique.Acute
 namespace ObliqueWingInitialFacts
 end ObliqueWingInitialFacts
@@ -8696,8 +8434,7 @@ theorem initialHistory {H : ℕ} (hp : 4≤H) {e : Edge} (w : tracked H e) :
     all_goals first | (exfalso;dsimp [domain,openGate,rank,Shift.put,origin] at pts;omega) |
       (rw [Shift.edgeMk];convert common using 1;congr 1 <;> apply Prod.ext <;> dsimp [origin,Shift.put,obLip] <;> omega)
 end ToothpickGrowth.Room.Frozen.Oblique.Acute
-end
-section
+
 namespace ToothpickGrowth.Room.Frozen.Oblique.Acute.Range
 namespace ObliqueWingRangeFacts
 end ObliqueWingRangeFacts
@@ -8949,8 +8686,7 @@ theorem physicalDiamond {H : ℕ} (big : 4≤H) (A : ℤ→Bool)
     · intro p e ip old add atP;exact nativeArrival (by omega) A ip old add atP
     · intro p e ip old add atP;exact diamondArrival big ip old add atP
 end ToothpickGrowth.Room.Frozen.Oblique.Acute.Range
-end
-section
+
 namespace ToothpickGrowth.Room.Frozen.Horizontal
 namespace MaskedReflectFacts
 end MaskedReflectFacts
@@ -9000,8 +8736,7 @@ theorem reflectedCutEmpty (h t : ℕ) (C : ℤ)
     (by intro p;change decide (p.1+(2*(h:ℤ)-p.2)<C)=_;rw [←add_sub_assoc]) p u).mpr m
   rw [empty] at r;simp at r
 end ToothpickGrowth.Room.Frozen.Horizontal
-end
-section
+
 namespace ToothpickGrowth.Room.Frozen.Oblique.Pockets
 namespace DiamondExteriorOnlyFacts
 end DiamondExteriorOnlyFacts
@@ -9069,8 +8804,7 @@ theorem signedExterior (k t : ℕ) (big : 4≤(2:ℕ)^k) (delta : ℤ) (offset :
   have bad:=upperSectorDone k delta offset wide older s t p u q z prev src face even turn first delay chain tip
   omega
 end ToothpickGrowth.Room.Frozen.Oblique.Pockets
-end
-section
+
 namespace ToothpickGrowth.Room.Frozen.Oblique.Pockets
 open RoomSource.Seed RoomSource.Frontier Primary AxialChamber ToothpickGrowth.DiamondPortal
 structure OffRooms (k : ℕ) : Prop where
@@ -9092,7 +8826,7 @@ theorem signedChildren {k : ℕ} {delta : ℤ} (off : delta=0 ∨ delta=2)
     change (run (obliqueCut w (obRear w) _) (2*w)).live=∅
     rw [width,←pow_succ'];exact (child big sm).cut delta off
 end ToothpickGrowth.Room.Frozen.Oblique.Pockets
-end
+
 section
 namespace ToothpickGrowth.DiamondPortal.East.Alignment
 namespace EastSharperFacts
@@ -9229,7 +8963,6 @@ theorem boundedAligned (n : ℕ) (large : 4 ≤ (2:ℕ)^n) (delta : ℤ) (off : 
   exact noLaterFront (d:=d) (n:=2^n-2) (facesGone n large delta off) t afterStart p u alive top
 end ToothpickGrowth.DiamondPortal
 end
-section
 namespace ToothpickGrowth.Room.Frozen.AxialChamber
 open RoomSource.Seed RoomSource.Frontier
 def actualSumCut (h : ℕ) (c : ℤ) := withCuts (axial h).walls (axialJets h) (insideCap c)
@@ -9244,7 +8977,7 @@ theorem smallEastHalf :
     (run (actualSumCut 8 10) 16).live=∅ ∧
     (run (actualSumCut 8 12) 16).live=∅ := by decide +kernel
 end ToothpickGrowth.Room.Frozen.AxialChamber
-end
+
 section
 namespace ToothpickGrowth.Room.Frozen.Oblique.Pockets
 open RoomSource.Seed RoomSource.Frontier AxialChamber Primary
@@ -9296,7 +9029,6 @@ open RoomSource.Seed RoomSource.Frontier Primary Horizontal AxialChamber
 open ToothpickGrowth.DiamondPortal Oblique.Pockets
 end ToothpickGrowth.Room.Frozen.Global
 end
-section
 namespace ToothpickGrowth.Room.Frozen.ChamberSnapshots
 namespace ChamberSnapshotsFacts
 end ChamberSnapshotsFacts
@@ -9405,7 +9137,7 @@ theorem full (o : Bool) (h t : ℕ) :
     change withCuts (obRear h ∪ obRoofs h) (obJets h) _ = oblique h
     simp [withCuts,oblique,unoriented]
 end ToothpickGrowth.Room.Frozen.ChamberSnapshots
-end
+
 section
 namespace ToothpickGrowth.NativeSplit.Signed
 namespace SignedSourceFacts
@@ -9448,7 +9180,6 @@ private theorem SignedSourceFacts.croppedWing {k : ℕ} {e : ℤ} (large : 4≤(
     (Oblique.Acute.hereDomain inside).2 localTip
 end ToothpickGrowth.NativeSplit.Signed
 end
-section
 namespace ToothpickGrowth.NativeSplit.Complete
 namespace CompleteDiamondFacts
 end CompleteDiamondFacts
@@ -9625,7 +9356,7 @@ theorem fullClaim : Claim := by
       rw [pow_succ'] at full
       rw [eq];exact full
 end ToothpickGrowth.NativeSplit.Complete
-end
+
 end Chamber2
 
 

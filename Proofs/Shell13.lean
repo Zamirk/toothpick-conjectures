@@ -16,7 +16,6 @@ namespace Shell12
 -- Source: https://github.com/lefttosolve2/open-math-agents/blob/main/statements/oeis-a194433.lean (via LTS Wiki)
 -- Source: https://github.com/lefttosolve2/open-math-agents/blob/main/proofs/oeis-a194433.R1.H1.R1.H1.lean (via LTS Wiki)
 namespace Chamber1
-section
 namespace ToothpickGrowth.Room.Frozen.AcceptedReplay
 open RoomSource.Seed RoomSource.Frontier
 theorem runFits {I T} (a b : Script) (start : ℕ)
@@ -28,8 +27,7 @@ theorem runFits {I T} (a b : Script) (start : ℕ)
   | zero => simpa using initial
   | succ t ih => exact step ih (data t)
 end ToothpickGrowth.Room.Frozen.AcceptedReplay
-end
-section
+
 namespace ToothpickGrowth.Room.Frozen.AxialChamber
 namespace HiddenRoofFacts
 end HiddenRoofFacts
@@ -119,71 +117,28 @@ theorem oneSideWithRoof (h : ℕ) (c : ℤ) (trim : c≤2*(h:ℤ)-1) (t : ℕ) :
         simp [vertices,Finset.union_biUnion] at below ⊢;tauto
       · simp [gate]
 end ToothpickGrowth.Room.Frozen.AxialChamber
-end
-section
-namespace ToothpickGrowth.Room.Frozen.AxialChamber
-open RoomSource.Seed RoomSource.Frontier Primary
-end ToothpickGrowth.Room.Frozen.AxialChamber
-end
-section
+
 namespace ToothpickGrowth.Room.Frozen.Horizontal
 namespace UpperHalfFacts
 end UpperHalfFacts
 open UpperHalfFacts
 open RoomSource.Seed RoomSource.Frontier
 end ToothpickGrowth.Room.Frozen.Horizontal
-end
-section
-namespace ToothpickGrowth.Room.Frozen.AxialMidpoint
-end ToothpickGrowth.Room.Frozen.AxialMidpoint
-end
-section
-namespace ToothpickGrowth.Room.Frozen.AxialChamber
-open RoomSource.Seed RoomSource.Frontier Primary
-end ToothpickGrowth.Room.Frozen.AxialChamber
-end
-section
+
 namespace ToothpickGrowth.Room.Frozen.AxialChamber
 namespace MidpointMasksFacts
 end MidpointMasksFacts
 open MidpointMasksFacts
 open RoomSource.Seed RoomSource.Frontier Primary
 end ToothpickGrowth.Room.Frozen.AxialChamber
-end
-section
-namespace ToothpickGrowth.Room.Frozen.AxialChamber
-open RoomSource.Seed RoomSource.Frontier Primary
-end ToothpickGrowth.Room.Frozen.AxialChamber
-end
-section
-namespace ToothpickGrowth.Room.Frozen.AxialChamber
-open RoomSource.Seed RoomSource.Frontier Primary
-end ToothpickGrowth.Room.Frozen.AxialChamber
-end
-section
-namespace ToothpickGrowth.Room.Frozen.Sector
-open RoomSource.Seed RoomSource.Frontier Primary AxialChamber
-end ToothpickGrowth.Room.Frozen.Sector
-end
-section
-namespace ToothpickGrowth.Room.Frozen.AxialChamber
-open RoomSource.Seed RoomSource.Frontier Primary
-end ToothpickGrowth.Room.Frozen.AxialChamber
-end
-section
-namespace ToothpickGrowth.Room.Frozen.Horizontal.Straight
-open RoomSource.Seed RoomSource.Frontier AxialChamber Primary
-end ToothpickGrowth.Room.Frozen.Horizontal.Straight
-end
-section
+
 namespace ToothpickGrowth.Room.Frozen.AxialChamber
 namespace WestCensusFacts
 end WestCensusFacts
 open WestCensusFacts
 open RoomSource.Seed RoomSource.Frontier Primary
 end ToothpickGrowth.Room.Frozen.AxialChamber
-end
-section
+
 namespace ToothpickGrowth.Room.Frozen.AxialChamber
 open RoomSource.Seed RoomSource.Frontier Primary
 theorem insideCropped {h t : ℕ} {c : ℤ} {p u : Point} (hp : 0<h) (trim : c≤2*(h:ℤ)-1)
@@ -213,8 +168,7 @@ theorem allAgeRear {h t : ℕ} {c : ℤ} {p u : Point} (hp : 0<h) (trim : c≤2*
   have ii : (i:ℤ)=(p.2-1)/2 := Int.toNat_of_nonneg (by omega)
   exact ⟨i,by omega,Prod.ext at1.1 (by dsimp;omega),ux⟩
 end ToothpickGrowth.Room.Frozen.AxialChamber
-end
-section
+
 namespace ToothpickGrowth.Room.Frozen.AxialChamber
 namespace NorthLateFacts
 end NorthLateFacts
@@ -396,8 +350,7 @@ theorem northForever (s : Seed) {h : ℕ} {c : ℤ} (base : 5<c) (cut : c≤2*(h
   · exact fun i empty a inc=>northParentWatchLate (by omega) cut i empty a inc
   · exact fun i empty a inc=>northLocalWatch i empty a inc
 end ToothpickGrowth.Room.Frozen.AxialChamber
-end
-section
+
 namespace ToothpickGrowth.Room.Frozen.AxialChamber
 open RoomSource.Seed RoomSource.Frontier Primary AcceptedReplay
 theorem slantInputTime (s : Seed) {h t : ℕ} {c : ℤ} {e : Edge} (range : c≤3*(h:ℤ))
@@ -432,8 +385,7 @@ theorem slantForever (s : Seed) {h : ℕ} {c : ℤ} (range : c≤3*(h:ℤ)) (big
   · exact fun i absent a inc=>slantParentWatch big i absent a inc
   · exact fun i absent a inc=>slantLocalWatch big i absent a inc
 end ToothpickGrowth.Room.Frozen.AxialChamber
-end
-section
+
 namespace ToothpickGrowth.Room.Frozen.AxialChamber
 open RoomSource.Seed RoomSource.Frontier Primary
 theorem boundedAddresses {h k : ℕ} {c : ℤ} (base : 5<c)
@@ -521,8 +473,7 @@ theorem slantEverWitness (s : Seed) {h T : ℕ} {c : ℤ} (range : c≤3*(h:ℤ)
   apply (slantEverTip s range big _ p u inside (decide_eq_true cut)).mp
   rwa [place,show 2*(s.r+1)+(T-2*(s.r+1))=T by omega]
 end ToothpickGrowth.Room.Frozen.AxialChamber
-end
-section
+
 namespace ToothpickGrowth.Room.Frozen.AxialChamber
 open RoomSource.Seed RoomSource.Frontier Primary
 theorem lateOfChildren {h k T : ℕ} {c : ℤ} (base : 5<c)
@@ -556,8 +507,7 @@ theorem lateOfChildren {h k T : ℕ} {c : ℤ} (base : 5<c)
     exact noEast (by omega) (by omega) (by omega) old
   · exact noEast (by omega) (by omega) right hot
 end ToothpickGrowth.Room.Frozen.AxialChamber
-end
-section
+
 namespace ToothpickGrowth.Room.Primary
 theorem cellBitAddress (i j : ℕ) : cell i j ≠ 0 ↔ i &&& j = 0 := by
   generalize hs : i+j = n
@@ -580,7 +530,7 @@ theorem cellBitAddress (i j : ℕ) : cell i j ≠ 0 ↔ i &&& j = 0 := by
         cases a <;> cases b <;>
           simp [Nat.bit_val,evenEven,oddEven,evenOdd,oddOdd,lower]
 end ToothpickGrowth.Room.Primary
-end
+
 end Chamber1
 
 
