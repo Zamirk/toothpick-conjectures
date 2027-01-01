@@ -8,7 +8,7 @@
 
 The [second proof](#2-why-subtract-16) counts new edges in **every round from 3 onward** using two triangle patterns. In both, the back end of the first stick stays fixed at the origin and never branches. A branch must **start inside the triangle or on its boundary**, but it may end outside. [Why these rules?](Audit.md#which-boundary-rule-fits)
 
-[Illustrated note · PDF](Toothpick-conjectures.pdf) · [Proof walkthrough](#walk-through-the-proof) · [Growth explorer](#try-the-explorer) · [Both theorems](Proofs/Both.lean) · [Lean audit](verification/cleanup.txt) · [Earlier work](ATTRIBUTION.md)
+**[Try the growth explorer](https://zamirk.github.io/toothpick-conjectures/)** · [Interactive proof walkthrough](https://zamirk.github.io/toothpick-conjectures/proof.html) · [Illustrated note · PDF](Toothpick-conjectures.pdf) · [Both theorems](Proofs/Both.lean) · [Lean audit](verification/cleanup.txt) · [Earlier work](ATTRIBUTION.md)
 
 ![The 16 tips from rounds 9, 17 and 33 produce 32 new edges in rounds 10, 18 and 34, respectively.](figures/powers.svg)
 
@@ -80,7 +80,7 @@ From round 4 onward, **eight boundaries each share two edges**. Each orange edge
 
 ## Walk through the proof
 
-**[Download the project ZIP](https://github.com/Zamirk/toothpick-conjectures/archive/refs/heads/main.zip)**, unzip it and open `explorer/proof.html` in your browser. Both interactive pages run offline. Keep the files together in the extracted folder.
+**[Open the interactive walkthrough](https://zamirk.github.io/toothpick-conjectures/proof.html)** to see how 16 tips produce 32 new edges.
 
 1. Choose **8**. Find the four fresh tips in the right quarter of round 9.
 2. Select **Earlier plus** and drag the slider. All 71 highlighted edges fit. Repeat with **Later plus** for another region of 29 edges.
@@ -90,13 +90,15 @@ Switch to **16** or **32** to try larger examples. Each step has an expandable e
 
 ## Try the explorer
 
-**[Download the project ZIP](https://github.com/Zamirk/toothpick-conjectures/archive/refs/heads/main.zip)**, unzip it and open `explorer/index.html` in your browser. If you already have the walkthrough open, select **Growth explorer**.
+**[Open the growth explorer](https://zamirk.github.io/toothpick-conjectures/)** to step through the pattern, zoom in or compare the eight wedges.
 
 1. Step from **17 to 18 to 19**. Watch the teal dots change from 16 in the round 18 picture to 24 in round 19.
 2. Select **Eight wedges** at round **13**. Choose **Counted twice** to isolate the 16 shared edges.
 3. Jump to **56** to examine the difference between the table and the growth rules.
 
 The explorer computes the geometry through round 130. [How we went from those examples to a proof](Discovery.md) explains the jump from finite evidence to a statement about every index.
+
+**Offline access** · [Download the project ZIP](https://github.com/Zamirk/toothpick-conjectures/archive/refs/heads/main.zip), extract it and open `explorer/index.html` or `explorer/proof.html`. Keep the extracted files together.
 
 ## What the proof covers
 
