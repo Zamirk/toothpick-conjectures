@@ -12,6 +12,7 @@ def build(destination):
     for name in ('growth.js', 'app.js', 'style.css', 'proof.js', 'proof-model.js', 'proof.css'):
         shutil.copyfile(ROOT / 'explorer' / name, destination / name)
     shutil.copyfile(ROOT / NOTE, destination / NOTE)
+    shutil.copyfile(ROOT / 'LICENSE', destination / 'LICENSE.txt')
     for name in ('index.html', 'proof.html'):
         page = (ROOT / 'explorer' / name).read_text(encoding='utf-8')
         if page.count('../' + NOTE) != 1:

@@ -13,7 +13,7 @@ The first proof uses a previously formalized boundary theorem. The second uses t
 
 ## Lean dependencies and changes
 
-Both proofs use earlier work extensively. The sources below are from the public [open-math-agents repository](https://github.com/lefttosolve2/open-math-agents) under its [Apache 2.0 license](LICENSES/Apache-2.0.txt). Comments within the files retain the contributing authors and more detailed upstream references.
+Both proofs use earlier work extensively. The sources below are from the public [open-math-agents repository](https://github.com/lefttosolve2/open-math-agents) under its [Apache 2.0 license](LICENSE). Comments within the files retain the contributing authors and more detailed upstream references.
 
 | Local sources | Provenance and changes |
 |---|---|
@@ -29,7 +29,11 @@ The distinction between an open PR and a mathematical assumption matters. The pr
 
 The wide and narrow growth conventions follow the coordinate models credited to @chikchikchak and @sturdy4days in [PR 262196](https://github.com/lefttosolve2/open-math-agents/pull/262196) and [PR 263293](https://github.com/lefttosolve2/open-math-agents/pull/263293). See [WedRules](Proofs/WedRules.lean) for the fixed origin and the coordinate change. The additional modules compare the independent processes, match edge sets, handle reciprocal proposals and prove the exact overlap. The [audit](Audit.md) describes the two further OEIS data excerpts, [A194440](https://oeis.org/A194440) and [A194442](https://oeis.org/A194442), under the same CC BY-SA 4.0 terms. The diagrams were generated from the growth models for this project.
 
-The [verification workflow](.github/workflows/verify.yml) follows the setup in [Zamirk/prime-colourings-lean](https://github.com/Zamirk/prime-colourings-lean). The included Apache 2.0 license covers the indicated upstream work. No additional license for new contributions is specified here.
+## License
+
+Samir Kahvedzic licenses this project's original contributions under the [Apache License 2.0](LICENSE). These include the Lean proofs, verification scripts, interactive explorer, written notes and diagrams. The [verification workflow](.github/workflows/verify.yml) follows the setup in [Zamirk/prime-colourings-lean](https://github.com/Zamirk/prime-colourings-lean).
+
+The [upstream Lean code](#lean-dependencies-and-changes) retains its Apache 2.0 license and contributor credits. The [seven OEIS excerpts](data/README.md) remain under the OEIS Foundation's [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) terms.
 
 ## Reconstruct the boundary proof
 

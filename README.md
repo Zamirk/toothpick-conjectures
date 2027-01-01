@@ -4,7 +4,9 @@
 
 **Start with one diagonal on squared paper. At rounds 10, 18 and 34 the pattern adds exactly 32 edges. Does this happen two rounds after every power of two from 8 onward?**
 
-**Yes.** One round earlier, exactly 16 tips can grow. Each adds two distinct edges. A second proof counts the new edges at **every round from 3 onward** using two smaller patterns.
+**Yes.** One round earlier, exactly 16 tips can grow. Each adds two distinct edges.
+
+The [second proof](#2-why-subtract-16) counts new edges in **every round from 3 onward** using two triangle patterns. In both, the back end of the first stick stays fixed at the origin and never branches. A branch must **start inside the triangle or on its boundary**, but it may end outside. [Why these rules?](Audit.md#which-boundary-rule-fits)
 
 [Illustrated note · PDF](Toothpick-conjectures.pdf) · [Proof walkthrough](#walk-through-the-proof) · [Growth explorer](#try-the-explorer) · [Both theorems](Proofs/Both.lean) · [Lean audit](verification/cleanup.txt) · [Earlier work](ATTRIBUTION.md)
 
@@ -120,4 +122,8 @@ For quick checks with Python and Node.js 20+, run `./test`. It checks the source
 
 [Reproduction guide](verification/README.md) · [Power-of-two audit](Verification.md) · [Formula audit](Audit.md) · [Verification workflow](.github/workflows/verify.yml)
 
-[Cite this project](CITATION.cff) · [License scope](LICENSE.md) · [Attribution](ATTRIBUTION.md)
+## License and credits
+
+The proofs, code, notes and illustrations use the [Apache License 2.0](LICENSE). The [OEIS excerpts](data/README.md) remain under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
+
+[Cite this project](CITATION.cff) · [Contributors and sources](ATTRIBUTION.md)

@@ -46,9 +46,10 @@ with tempfile.TemporaryDirectory(dir=ROOT) as temp:
     site = Path(temp) / 'site'
     build(site)
     assert {p.name for p in site.iterdir()} == {
-        'index.html', 'app.js', 'style.css', 'growth.js', NOTE,
+        'index.html', 'app.js', 'style.css', 'growth.js', NOTE, 'LICENSE.txt',
         'proof.html', 'proof-model.js', 'proof.js', 'proof.css'
     }
+    assert (site / 'LICENSE.txt').read_bytes() == (ROOT / 'LICENSE').read_bytes()
     for page in site.glob('*.html'):
         Links(page)
         assert '../' not in page.read_text()

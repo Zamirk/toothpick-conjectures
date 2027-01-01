@@ -1,5 +1,6 @@
 cff-version: 1.2.0
 type: software
+license: Apache-2.0
 message: "Please cite this repository and identify the commit you used. See ATTRIBUTION.md for the original problem, data and prior proofs."
 title: "Why 32 toothpicks keep coming back"
 authors:
