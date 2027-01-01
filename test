@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+# Fast finite checks. No Lean installation, server or network needed.
+set -euo pipefail
+cd "$(dirname "$0")"
+unset PYTHONOPTIMIZE
+./verify --sources
+node --check explorer/app.js
+node scripts/test-growth.js
+node scripts/figures.js --check
+python3 -B checks/values.py
+python3 -B checks/WedAudit.py checks/WedEval.log data
+python3 -B checks/check_charts.py 130
+python3 -B checks/audit.py >/dev/null
+python3 -B scripts/test-files.py

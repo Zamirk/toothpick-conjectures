@@ -1,0 +1,49 @@
+Lean source audit for the single-diagonal proof
+
+Lean (version 4.33.1, arm64-apple-darwin24.6.0, commit 819816b2e0a3bf405af45ae5c7af2491d8f5bee6, Release)
+Mathlib leanprover/lean4:v4.33.1
+
+module,source_lines,diagnostic_warnings
+Common,42,0
+Base,111,0
+Plus,3136,10
+Single,324,8
+Actual,92,0
+Walls,327,4
+Holes,115,0
+PlusTwo,218,0
+Transfer,281,1
+Count,216,0
+ShellGoal,22,0
+ShellR,842,9
+ShellRR,120,6
+Shell11,11118,132
+Shell12,9175,111
+Shell13,661,0
+Shell2,9648,59
+Shell3,9596,80
+Shell4,10541,81
+Shell,15,0
+Dyadic,36,0
+A194271,22,0
+
+Selected Lean output
+
+'Toothpicks.same_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Single.classify' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Single.count' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Shell.checked' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Toothpicks.dyadic' depends on axioms: [propext, Classical.choice, Quot.sound]
+theorem Toothpicks.A194271 : ∀ (k : ℕ), 3 ≤ k → Toothpicks.a (2 ^ k + 2) = 32 :=
+'Toothpicks.exposed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Toothpicks.A194271' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+Additional leanchecker replays, one named module per invocation
+Common Base Plus Single Actual Walls Holes PlusTwo Transfer Count ShellGoal ShellR ShellRR Shell11 Shell12 Shell13 Shell2 Shell3 Shell4 Shell Dyadic A194271
+
+Final file output
+
+theorem Toothpicks.A194271 : ∀ (k : ℕ), 3 ≤ k → Toothpicks.a (2 ^ k + 2) = 32 :=
+dyadic (shellForPlus Shell.checked)
+'Toothpicks.exposed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Toothpicks.A194271' depends on axioms: [propext, Classical.choice, Quot.sound]

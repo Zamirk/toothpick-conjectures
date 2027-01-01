@@ -1,0 +1,26 @@
+Local axial shell dependency audit
+Source PR https://github.com/lefttosolve2/open-math-agents/pull/266994
+Pinned head a9be4ed30f90dbf56b33f1bf7da81c58718220ff
+
+SHA256 of adapted Lean source, lines, warnings, file
+c136a09b26414e08efe09a5666e4d30daa9115a44178ad70082532fd619ca00e    15    0 Shell.lean
+08c0cc043ce4bc706b922a895980db4dec25e702a24077983ebbbe4a613d2dec 11118  132 Shell11.lean
+e6b862660c6751e4d2dd62ab9fd9e77785321b5cd359734436deb2ccb67182e4  9175  111 Shell12.lean
+2c7152393af19201d259d981bcfc949e3b2a1545f7ccff2869d724b3dca1a11f   661    0 Shell13.lean
+ce66312a1b3e4d9a0dfa5c9f2914be76805b738b018f20275e0f9e236a2f10d4  9648   59 Shell2.lean
+4371809bfea05deba791c0788c1e6a460c02faa4ab38e756f5900b913d7894e0  9596   80 Shell3.lean
+1d2dd8141597daa1d1aa3a00d407284ef41a6ee5bc6f94298992fec93ba480a5 10541   81 Shell4.lean
+b28915efb031c0ac47ca3110e0ab2bf4164307cfecf289224c92ba26115e61a4    22    0 ShellGoal.lean
+cf85b3bab46ff7489955a7c53d7856ae91923400e9041bf65e1577a8f7bab7f1   842    9 ShellR.lean
+0011ad8ead9565edf6d2fe37bec5f49c664d99ede12f74841729da4aa0cf669c   120    6 ShellRR.lean
+
+Checked statement from ShellGoal.lean
+∀ P : ℕ → Finset Edge, P 0 = ∅ →
+    P 1 = {mkEdge (0,0) (1,0), mkEdge (0,0) (-1,0), mkEdge (0,0) (0,1), mkEdge (0,0) (0,-1)} →
+    (∀ n, P (n+2) = step (P (n+1))) →
+    ∀ k : ℕ, 1 ≤ k → ∀ v : Point, v ∉ vertices (P (2^k-1-1)) →
+    (neighbors (P (2^k-1)) v).card = 1 →
+    (|v.1| = ((2^k-1:ℕ):ℤ) ∨ |v.2| = ((2^k-1:ℕ):ℤ))
+
+Lean output from Shell.log
+'Shell.checked' depends on axioms: [propext, Classical.choice, Quot.sound]

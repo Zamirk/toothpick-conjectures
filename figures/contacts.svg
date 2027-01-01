@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1160" height="276" viewBox="0 0 1160 276" role="img" aria-labelledby="tit desc">
+<title id="tit">Three ways edges can meet</title><desc id="desc">Two arrivals at the same vertex both count. Opposite proposals count once. A diagonal crossing an older one is rejected.</desc>
+<rect width="100%" height="100%" fill="white"/>
+<g font-family="Arial, Helvetica, sans-serif">
+<path d="M386 23L386 253" stroke="#dae3e5" stroke-width="1.5" stroke-linecap="round"/>
+<path d="M774 23L774 253" stroke="#dae3e5" stroke-width="1.5" stroke-linecap="round"/>
+<path d="M130 56L187 113" stroke="#00736d" stroke-width="4" stroke-linecap="round"/>
+<path d="M187 113L173.57 109.06" stroke="#00736d" stroke-width="4" stroke-linecap="round"/>
+<path d="M187 113L183.06 99.57" stroke="#00736d" stroke-width="4" stroke-linecap="round"/>
+<path d="M254 56L197 113" stroke="#00736d" stroke-width="4" stroke-linecap="round"/>
+<path d="M197 113L200.94 99.57" stroke="#00736d" stroke-width="4" stroke-linecap="round"/>
+<path d="M197 113L210.43 109.06" stroke="#00736d" stroke-width="4" stroke-linecap="round"/>
+<circle cx="192" cy="118" r="6" fill="#142f42" stroke="white" stroke-width="1.2"/>
+<path d="M516 90L644 90" stroke="#00736d" stroke-width="4" stroke-linecap="round"/>
+<path d="M644 90L631.71 96.71" stroke="#00736d" stroke-width="4" stroke-linecap="round"/>
+<path d="M644 90L631.71 83.29" stroke="#00736d" stroke-width="4" stroke-linecap="round"/>
+<path d="M644 90L516 90" stroke="#00736d" stroke-width="4" stroke-linecap="round"/>
+<path d="M516 90L528.29 83.29" stroke="#00736d" stroke-width="4" stroke-linecap="round"/>
+<path d="M516 90L528.29 96.71" stroke="#00736d" stroke-width="4" stroke-linecap="round"/>
+<path d="M909 143L1021 31" stroke="#142f42" stroke-width="6" stroke-linecap="round"/>
+<path d="M909 31L1021 143" stroke="#cf4719" stroke-width="5" stroke-dasharray="9 6"/>
+<text x="192" y="193" font-size="24" fill="#142f42" font-weight="700" text-anchor="middle">Shared landing</text>
+<text x="192" y="229" font-size="21" fill="#465f6d" font-weight="400" text-anchor="middle">Both count. The point stops.</text>
+<text x="580" y="193" font-size="24" fill="#142f42" font-weight="700" text-anchor="middle">Same edge</text>
+<text x="580" y="229" font-size="21" fill="#465f6d" font-weight="400" text-anchor="middle">Count it once.</text>
+<text x="968" y="193" font-size="24" fill="#142f42" font-weight="700" text-anchor="middle">Interior crossing</text>
+<text x="968" y="229" font-size="21" fill="#465f6d" font-weight="400" text-anchor="middle">Reject the dashed edge.</text>
+</g></svg>

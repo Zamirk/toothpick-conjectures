@@ -1,0 +1,7 @@
+theorem Toothpicks.both : (∀ (k : ℕ), 3 ≤ k → Toothpicks.a (2 ^ k + 2) = 32) ∧
+  ∀ (n : ℕ),
+    3 ≤ n →
+      ↑(Toothpicks.a n) = 4 * (↑(b (n - 1)) - d n) + 2 * (↑(c n) - d (n + 1)) + 2 * (↑(c (n + 2)) - d (n + 1)) + 8 :=
+⟨A194271, A194271_formula⟩
+'Toothpicks.both' depends on axioms: [propext, Classical.choice, Quot.sound]
+replaying Both

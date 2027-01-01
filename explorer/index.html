@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:">
+  <title>Toothpick conjectures · Growth explorer</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="growth.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <svg viewBox="0 0 42 42" width="38" height="38" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3.3" stroke-linecap="round">
+      <path d="M14 28L28 14"/><path stroke="#b84219" d="M14 39V28H3M28 3V14H39"/>
+      <circle cx="14" cy="28" r="2" fill="currentColor"/><circle cx="28" cy="14" r="2" fill="currentColor"/>
+    </svg>
+    <h1>Toothpick conjectures</h1><span class="code">OEIS A194271</span>
+  </div>
+  <a href="../Toothpick-conjectures.pdf" target="_blank" rel="noopener">Illustrated notes <span aria-hidden="true">↗</span></a>
+</header>
+<main>
+  <section class="canvas" aria-label="Growing graph">
+    <div class="switch" role="group" aria-label="View">
+      <button id="growth" aria-pressed="true">Growth</button>
+      <button id="wedges" aria-pressed="false">Eight wedges</button>
+    </div>
+    <canvas id="figure" role="img" aria-label="The lattice after ten rounds"></canvas>
+    <div class="legend" id="legend"></div>
+    <div class="zoom" role="group" aria-label="Zoom and reset">
+      <button id="out" title="Zoom out" aria-label="Zoom out">−</button>
+      <button id="fit" title="Center the diagram" aria-label="Reset zoom and center">Fit</button>
+      <button id="in" title="Zoom in" aria-label="Zoom in">+</button>
+    </div>
+  </section>
+  <section class="controls" aria-label="Explore the two conjectures">
+    <div class="round">
+      <h2>Round <span id="round">10</span></h2>
+      <div class="arrows">
+        <button id="back" title="Previous round" aria-label="Previous round">←</button>
+        <button id="play" title="Play" aria-label="Play rounds">
+          <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path id="symbol" fill="currentColor" d="M3 1L15 8L3 15Z"/></svg>
+        </button>
+        <button id="next" title="Next round" aria-label="Next round">→</button>
+      </div>
+    </div>
+    <input id="slider" type="range" min="1" max="130" value="10" aria-label="Round">
+    <div class="ends"><span>1</span><span>130</span></div>
+    <div class="jump" role="group" aria-label="Rounds two after a power of two">
+      <span>2<sup>k</sup> + 2</span>
+      <button>10</button><button>18</button><button>34</button><button>66</button><button>130</button>
+    </div>
+    <div class="stats" aria-live="polite" aria-atomic="true">
+      <div><strong id="added"></strong><span>New edges</span></div>
+      <div><strong id="tips"></strong><span id="middle">Prior tips</span></div>
+      <div><strong id="total"></strong><span>Total edges</span></div>
+    </div>
+    <article id="why"></article>
+  </section>
+  <section class="history" aria-label="Bar chart">
+    <div><h3>New edges per round</h3><span id="readout"></span>
+      <button id="discrepancy">Why check round 56? <span aria-hidden="true">→</span></button>
+    </div>
+    <canvas id="chart" role="img" aria-label="New edges each round. Orange bars mark rounds 10, 18, 34, 66 and 130. Use the round slider to read exact counts."></canvas>
+  </section>
+  <details class="guide">
+    <summary>How the rule leads to the two proofs</summary>
+    <div>
+      <section>
+        <h3>Start with one diagonal</h3>
+        <p>Each newly reached point with just one incoming stick may branch. Turn 45° left and right from its forward direction. Merge equal edges, allow touching at an endpoint and reject interior crossings.</p>
+        <button data-example="1">Start at the seed →</button>
+      </section>
+      <section>
+        <h3>Find every tip</h3>
+        <p>One round after each power of two from 8 onward, exactly four tips remain in each quarter. Comparing the pattern with two ages of a plus sign rules out extra tips inside. Each tip adds two edges.</p>
+        <button data-example="9">Step from 9 to 10 →</button>
+      </section>
+      <section>
+        <h3>Grow eight pieces</h3>
+        <p>Four wide copies begin along an axis. Four narrow ones begin on a diagonal, with two copies two rounds ahead of the others. From round 4, every neighboring pair shares two edges. Subtract 16 from their sum.</p>
+        <button data-example="13">Split round 13 →</button>
+      </section>
+    </div>
+  </details>
+</main>
+<footer><span>Finite simulation · For the proofs, see the illustrated notes and Lean sources.</span>
+  <span>Use ← and → to step. Drag a zoomed figure to move it.</span></footer>
+<noscript>Enable JavaScript locally to run the simulator. The illustrated notes work without it.</noscript>
+</body>
+</html>

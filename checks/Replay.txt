@@ -1,0 +1,3 @@
+[0, 1, 4, 8, 16, 22, 24, 22, 40, 40, 32, 32, 56, 74, 96, 50, 88, 72, 32, 48]
+'Toothpicks.same_graph' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Single.allFree' depends on axioms: [propext, Classical.choice, Quot.sound]

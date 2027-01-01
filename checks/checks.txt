@@ -1,0 +1,44 @@
+Standard counts [0, 1, 4, 8, 16, 22, 24, 22, 40, 40, 32, 32, 56, 74, 96, 50, 88, 72, 32, 48, 72, 104, 128, 112, 144, 144, 152, 96, 152, 178, 240, 122, 184, 136, 32, 48, 72, 108, 144, 144, 184, 188, 200, 176, 272, 274, 416, 250, 288, 272, 216, 144, 208, 292, 384, 332, 392]
+A194270 last stage 47
+A194271 differences to 56 (stage, simulated, table) [(56, 392, 376)]
+Formula inputs at 56 (b55, c56, c58, d56, d57), result (64, 60, 16, 2, 4) 392
+First occurrence duplicate (5, 2)
+First occurrence old_cross (15, 16)
+First occurrence simul_cross None
+First occurrence old_target (19, 4)
+First occurrence shared_target (4, 4)
+First occurrence exposed_target None
+First occurrence fresh_target None
+First occurrence tips_0 (15, 8)
+First occurrence tips_1 None
+Round 55 {'claims': 392, 'distinct': 372, 'duplicate': 20, 'kept_duplicate': 20, 'kept_old_target': 16, 'kept_shared_target': 100, 'old_cross': 40, 'old_target': 16, 'shared_target': 100, 'tips': 196, 'tips_0': 20, 'tips_2': 176}
+Crossed edges by birth stage {49: 40}
+Incoming multiplicity outside the source set {1: 212, 2: 50}
+Existing target degrees {3: 8, 2: 8}
+Round 56 {'claims': 392, 'distinct': 392, 'kept_old_target': 48, 'kept_shared_target': 132, 'old_target': 48, 'shared_target': 132, 'tips': 196, 'tips_2': 196}
+Crossed edges by birth stage {}
+Incoming multiplicity outside the source set {1: 260, 2: 66}
+Existing target degrees {3: 28, 2: 20}
+Stage 56 contact patterns (multiplicity, example, first occurrence, earlier example)
+(64, (-54, -21), 2, (0, 0))
+(32, (-54, -27), 4, (-2, -1))
+(16, (-53, -28), 6, (-3, 3))
+(44, (-54, -25), 8, (-6, -1))
+(12, (-47, -30), 14, (-11, -1))
+(20, (-48, -19), 24, (-16, -3))
+(8, (-33, -2), 28, (-17, -2))
+Exactly one old destination [(-33, -2), (-33, 2), (-2, -33), (-1, 34), (2, -33), (3, 34), (34, -1), (34, 3)]
+(34, 3) incident edges by birth [(55, (35, 2)), (56, (33, 3)), (56, (34, 4))]
+(33, 3) incident edges by birth [(33, (32, 2)), (33, (32, 4)), (48, (33, 4)), (56, (34, 3))]
+(34, 4) incident edges by birth [(56, (34, 3))]
+reject_old first different geometry (stage, variant, standard) (5, 20, 22)
+reject_nontip first different geometry (stage, variant, standard) (19, 44, 48)
+reject_exposed same geometry through 56
+reject_shared first different geometry (stage, variant, standard) (4, 12, 16)
+reject_double first different geometry (stage, variant, standard) (5, 20, 22)
+all_or_none same geometry through 56
+veto_old_pair same geometry through 56
+retry same geometry through 56
+prefer_up same geometry through 56
+allow_simul_cross same geometry through 56
+allow_old_cross first different geometry (stage, variant, standard) (15, 66, 50)

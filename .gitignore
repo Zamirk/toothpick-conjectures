@@ -1,0 +1,13 @@
+.lake/
+.lean/
+.check-*/
+__pycache__/
+*.olean*
+*.ilean
+*.pyc
+.DS_Store
+node_modules/
+dist/
+checks/scan
+checks/applegate.html
+checks/replay.csv

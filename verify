@@ -1,0 +1,26 @@
+#!/usr/bin/env bash
+# Run in a clean proof directory. Only Lean and its dependencies can be cached.
+set -euo pipefail
+cd "$(dirname "$0")"
+case "${1:-}" in
+  --sources|--offline) exec python3 -B -u scripts/verify.py "$@" ;;
+  "") ;;
+  *) echo 'Usage: ./verify [--offline | --sources]' >&2; exit 2 ;;
+esac
+python3 -B scripts/verify.py --sources
+if ! command -v lake >/dev/null; then
+  echo 'Install Lean via elan, or provide an existing Lean and Mathlib environment with --offline.' >&2
+  exit 1
+fi
+# Avoid downloading all of Mathlib's artifacts for this subset of imports.
+MATHLIB_NO_CACHE_ON_UPDATE=1 lake update
+imports=()
+while IFS= read -r name; do
+  imports+=("$name")
+done < <(awk '$1 == "import" && $2 ~ /^Mathlib\./ {print $2}' Proofs/*.lean | sort -u)
+if (( ${#imports[@]} == 0 )); then
+  echo 'No Mathlib imports found.' >&2
+  exit 1
+fi
+lake exe cache get "${imports[@]}"
+exec lake env python3 -B -u scripts/verify.py --offline

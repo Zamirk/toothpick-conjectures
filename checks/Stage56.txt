@@ -1,0 +1,5 @@
+n=3 | 4×(2−4) + 2×(4−2) + 2×(4−2) + 8 = 8 | direct graph 8 | OEIS 8
+n=13 | 4×(12−4) + 2×(8−2) + 2×(13−2) + 8 = 74 | direct graph 74 | OEIS 74
+n=56 | 4×(64−2) + 2×(60−4) + 2×(16−4) + 8 = 392 | direct graph 392 | OEIS 376
+The formula evaluated using only auxiliary tables matches the growing graph for n=3 through 56.
+Differences (round, printed, model) [(56, 376, 392)]

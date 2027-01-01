@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1160" height="356" viewBox="0 0 1160 356" role="img" aria-labelledby="tit desc">
+<title id="tit">From one diagonal to 29 edges</title><desc id="desc">Rounds 1 through 4 at the same scale. Orange edges are new. Dots mark fresh tips of the preceding round.</desc>
+<rect width="100%" height="100%" fill="white"/>
+<g font-family="Arial, Helvetica, sans-serif">
+<text x="145" y="45" font-size="25" fill="#142f42" font-weight="700" text-anchor="middle">Round 1</text>
+<path d="M132 185L158 159" stroke="#cf4719" stroke-width="5.6" stroke-linecap="round" fill="none"/>
+<text x="145" y="304" font-size="24" fill="#cf4719" font-weight="700" text-anchor="middle">1 new</text>
+<text x="145" y="334" font-size="20" fill="#465f6d" font-weight="400" text-anchor="middle">1 in total</text>
+<path d="M290 26L290 322" stroke="#dae3e5" stroke-width="1.5" stroke-linecap="round"/>
+<text x="435" y="45" font-size="25" fill="#142f42" font-weight="700" text-anchor="middle">Round 2</text>
+<path d="M422 185L448 159" stroke="#9bb0b7" stroke-width="3.8" stroke-linecap="round" fill="none"/>
+<path d="M448 159L474 159M448 159L448 133M396 185L422 185M422 211L422 185" stroke="#cf4719" stroke-width="5.6" stroke-linecap="round" fill="none"/>
+<path d="M422 185L448 159" stroke="#142f42" stroke-width="6.27" stroke-linecap="round" fill="none"/>
+<circle cx="448" cy="159" r="6" fill="#00736d" stroke="white" stroke-width="1.2"/>
+<circle cx="422" cy="185" r="6" fill="#00736d" stroke="white" stroke-width="1.2"/>
+<text x="435" y="304" font-size="24" fill="#cf4719" font-weight="700" text-anchor="middle">4 new</text>
+<text x="435" y="334" font-size="20" fill="#465f6d" font-weight="400" text-anchor="middle">5 in total</text>
+<path d="M580 26L580 322" stroke="#dae3e5" stroke-width="1.5" stroke-linecap="round"/>
+<text x="725" y="45" font-size="25" fill="#142f42" font-weight="700" text-anchor="middle">Round 3</text>
+<path d="M712 185L738 159M738 159L764 159M738 159L738 133M686 185L712 185M712 211L712 185" stroke="#9bb0b7" stroke-width="3.8" stroke-linecap="round" fill="none"/>
+<path d="M764 159L790 185M764 159L790 133M738 133L764 107M712 107L738 133M660 159L686 185M660 211L686 185M686 237L712 211M712 211L738 237" stroke="#cf4719" stroke-width="5.6" stroke-linecap="round" fill="none"/>
+<path d="M712 185L738 159" stroke="#142f42" stroke-width="6.27" stroke-linecap="round" fill="none"/>
+<circle cx="764" cy="159" r="6" fill="#00736d" stroke="white" stroke-width="1.2"/>
+<circle cx="738" cy="133" r="6" fill="#00736d" stroke="white" stroke-width="1.2"/>
+<circle cx="686" cy="185" r="6" fill="#00736d" stroke="white" stroke-width="1.2"/>
+<circle cx="712" cy="211" r="6" fill="#00736d" stroke="white" stroke-width="1.2"/>
+<text x="725" y="304" font-size="24" fill="#cf4719" font-weight="700" text-anchor="middle">8 new</text>
+<text x="725" y="334" font-size="20" fill="#465f6d" font-weight="400" text-anchor="middle">13 in total</text>
+<path d="M870 26L870 322" stroke="#dae3e5" stroke-width="1.5" stroke-linecap="round"/>
+<text x="1015" y="45" font-size="25" fill="#142f42" font-weight="700" text-anchor="middle">Round 4</text>
+<path d="M1002 185L1028 159M1028 159L1054 159M1028 159L1028 133M976 185L1002 185M1002 211L1002 185M1054 159L1080 185M1054 159L1080 133M1028 133L1054 107M1002 107L1028 133M950 159L976 185M950 211L976 185M976 237L1002 211M1002 211L1028 237" stroke="#9bb0b7" stroke-width="3.8" stroke-linecap="round" fill="none"/>
+<path d="M1080 211L1080 185M1080 185L1106 185M1080 133L1106 133M1080 133L1080 107M1054 107L1080 107M1054 107L1054 81M1002 107L1002 81M976 107L1002 107M950 159L950 133M924 159L950 159M924 211L950 211M950 237L950 211M950 237L976 237M976 263L976 237M1028 263L1028 237M1028 237L1054 237" stroke="#cf4719" stroke-width="5.6" stroke-linecap="round" fill="none"/>
+<path d="M1002 185L1028 159" stroke="#142f42" stroke-width="6.27" stroke-linecap="round" fill="none"/>
+<circle cx="1080" cy="185" r="6" fill="#00736d" stroke="white" stroke-width="1.2"/>
+<circle cx="1080" cy="133" r="6" fill="#00736d" stroke="white" stroke-width="1.2"/>
+<circle cx="1054" cy="107" r="6" fill="#00736d" stroke="white" stroke-width="1.2"/>
+<circle cx="1002" cy="107" r="6" fill="#00736d" stroke="white" stroke-width="1.2"/>
+<circle cx="950" cy="159" r="6" fill="#00736d" stroke="white" stroke-width="1.2"/>
+<circle cx="950" cy="211" r="6" fill="#00736d" stroke="white" stroke-width="1.2"/>
+<circle cx="976" cy="237" r="6" fill="#00736d" stroke="white" stroke-width="1.2"/>
+<circle cx="1028" cy="237" r="6" fill="#00736d" stroke="white" stroke-width="1.2"/>
+<text x="1015" y="304" font-size="24" fill="#cf4719" font-weight="700" text-anchor="middle">16 new</text>
+<text x="1015" y="334" font-size="20" fill="#465f6d" font-weight="400" text-anchor="middle">29 in total</text>
+</g></svg>

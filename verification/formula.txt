@@ -1,0 +1,89 @@
+Question 2 | From-source Lean compilation and per-module kernel replays
+Lean (version 4.33.1, arm64-apple-darwin24.6.0, commit 819816b2e0a3bf405af45ae5c7af2491d8f5bee6, Release)
+Lean (version 4.33.1, arm64-apple-darwin24.6.0, commit 819816b2e0a3bf405af45ae5c7af2491d8f5bee6, Release)
+
+[1/20] Common
+Common compiler warnings 0
+replaying Common
+[2/20] Base
+Base compiler warnings 0
+replaying Base
+[3/20] Plus
+Plus compiler warnings 10
+replaying Plus
+[4/20] Single
+Single compiler warnings 8
+replaying Single
+[5/20] Actual
+Actual compiler warnings 0
+replaying Actual
+[6/20] Walls
+Walls compiler warnings 4
+replaying Walls
+[7/20] Holes
+Holes compiler warnings 0
+replaying Holes
+[8/20] PlusTwo
+PlusTwo compiler warnings 0
+replaying PlusTwo
+[9/20] Transfer
+Transfer compiler warnings 1
+replaying Transfer
+[10/20] Pieces
+Pieces compiler warnings 0
+replaying Pieces
+[11/20] WedRules
+WedRules compiler warnings 0
+replaying WedRules
+[12/20] WedRegion
+WedRegion compiler warnings 0
+replaying WedRegion
+[13/20] Wedges
+Wedges compiler warnings 0
+replaying Wedges
+[14/20] WedFresh
+WedFresh compiler warnings 0
+replaying WedFresh
+[15/20] ChartCounts
+ChartCounts compiler warnings 0
+replaying ChartCounts
+[16/20] Regions
+Regions compiler warnings 0
+replaying Regions
+[17/20] Reciprocal
+Reciprocal compiler warnings 0
+replaying Reciprocal
+[18/20] Partition
+Partition compiler warnings 0
+replaying Partition
+[19/20] Seams
+Seams compiler warnings 0
+replaying Seams
+[20/20] Identity
+Identity compiler warnings 0
+theorem Mosaic.A194271_formula : ∀ (n : ℕ),
+  3 ≤ n →
+    ↑(Toothpicks.a n) = 4 * (↑(b (n - 1)) - d n) + 2 * (↑(c n) - d (n + 1)) + 2 * (↑(c (n + 2)) - d (n + 1)) + 8 :=
+fun n hn =>
+  have counts := corrected n hn;
+  have pair := periodPair n;
+  Decidable.byContradiction fun a => A194271_formula._proof_1 n counts pair a
+'Mosaic.corrected' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Mosaic.A194271_formula' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+replaying Identity
+Mosaic.A194271_formula Classical.choice, Quot.sound, propext
+Mosaic.assembly Classical.choice, Quot.sound, propext
+Mosaic.corrected Classical.choice, Quot.sound, propext
+Mosaic.downCard Classical.choice, Quot.sound, propext
+Mosaic.eastCard Classical.choice, Quot.sound, propext
+Mosaic.narrowCount Classical.choice, Quot.sound, propext
+Mosaic.northCard Classical.choice, Quot.sound, propext
+Mosaic.partition Classical.choice, Quot.sound, propext
+Mosaic.reciprocal Classical.choice, Quot.sound, propext
+Mosaic.wedgeFresh Classical.choice, Quot.sound, propext
+Mosaic.wedgeNoCross Classical.choice, Quot.sound, propext
+Mosaic.wideCount Classical.choice, Quot.sound, propext
+Single.classify Classical.choice, Quot.sound, propext
+Toothpicks.same_count Classical.choice, Quot.sound, propext
+All checked statements depend only on standard axioms.

@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Toothpick conjectures · An illustrated guide to A194271</title>
+<style>
+@page {size:A4; margin:0}
+* {box-sizing:border-box}
+body {margin:0; color:#142f42; background:#e8edeb; font:16px/1.45 Georgia,"Times New Roman",serif}
+section {background:white;width:210mm;height:297mm;margin:18px auto;padding:14mm 17mm 17mm;position:relative;break-after:page}
+section:last-of-type {break-after:auto}
+header,footer {font:600 12px Arial,sans-serif;letter-spacing:1.55px;display:flex;justify-content:space-between;color:#006963;text-transform:uppercase}
+header {border-bottom:1px solid #9db8b5;padding-bottom:12px;margin-bottom:24px}
+footer {position:absolute;bottom:12mm;left:17mm;right:17mm;border-top:1px solid #c7d7d6;padding-top:10px;font-size:11px;letter-spacing:1px}
+h1,h2,h3,p,figure {margin:0}
+h1,h2 {font-weight:normal;font-size:42px;line-height:1.12;letter-spacing:-1.3px;margin:0 0 15px}
+h1 {font-size:52px}
+h3 {font:700 19px/1.25 Arial,sans-serif;margin:16px 0 6px}
+p+p {margin-top:10px}
+.lead {font-size:19.5px;line-height:1.43}
+.author {font:14px Arial,sans-serif;color:#465f6d;margin:0 0 22px}
+figure {margin:12px 0 9px}
+figure img {display:block;width:100%}
+figcaption,.small {font:14px/1.45 Arial,sans-serif;color:#3e5868}
+figcaption {margin:6px 0 0}
+a {color:#006963;text-decoration:underline;text-underline-offset:2px}
+b {color:#006761}
+em {font-style:normal;color:#b43e14}
+.eq {font-size:23px;background:#eff6f4;border-left:3px solid #00736d;padding:11px 17px;margin:16px 0}
+.eq strong {color:#b43e14;font-weight:normal}
+sup {line-height:0}
+code {font:14px Menlo,monospace}
+.compact {margin:7px auto;width:90%}
+.compact img {width:90%;margin:auto}
+.compact figcaption {text-align:center}
+ul {padding-left:20px;margin-top:8px}
+li {margin-bottom:5px}
+table {border-collapse:collapse;width:100%;margin:16px 0 18px;font:15px/1.4 Arial,sans-serif}
+th,td {padding:10px 9px;border-bottom:1px solid #c7d7d6;text-align:left}
+th {background:#eff6f4}
+td:last-child, th:last-child {text-align:right}
+@media print {body {background:white;print-color-adjust:exact} section {margin:0}}
+</style>
+</head>
+<body>
+<section>
+<header><span>OEIS A194271</span><span>01 &nbsp; / &nbsp; The rule</span></header>
+<h1>Toothpick conjectures</h1>
+<p class="author">Samir Kahvedzic &nbsp; · &nbsp; AI-assisted research with OpenAI Codex</p>
+<p class="lead">Start with one diagonal on squared paper. At rounds 10, 18 and 34 the pattern adds exactly <em>32 edges</em>. The pattern keeps getting bigger. Why does that number keep coming back?</p>
+<figure>
+<img src="../figures/growth.svg" alt="The initial diagonal and the next three generations.">
+<figcaption>Read from left to right. Teal dots mark the tips that can grow. Orange shows what they add.</figcaption>
+</figure>
+<h3>One step at a time</h3>
+<p>Both ends of the seed can grow. A <b>fresh tip</b> is a point first reached in the last round with just one stick attached. Follow the incoming stick, turn 45° left and right, and draw each arm to the nearest grid point. Diagonal and straight arms alternate.</p>
+<p>Every tip makes its proposals before the drawing changes. Merge equal edges, skip occupied edges and reject interior crossings with old edges or simultaneous proposals. Touching an endpoint is allowed.</p>
+<figure>
+<img src="../figures/contacts.svg" alt="Two arrivals count, opposite proposals merge, and a crossing is blocked.">
+</figure>
+<h3>What are we counting?</h3>
+<p>Let <i>a</i>(<i>n</i>) count <em>new edges</em> in round <i>n</i>. Round 4 adds 16, bringing the total to 29. Omar E. Pol conjectured the recurring 32 and a formula for all rounds from 3 onward.</p>
+<footer><span>Toothpick conjectures</span><span>1 &nbsp; / &nbsp; 4</span></footer>
+</section>
+<section>
+<header><span>OEIS A194271</span><span>02 &nbsp; / &nbsp; The power of two</span></header>
+<h2>Count the tips one round earlier</h2>
+<p class="lead">For every integer <i>k</i> ≥ 3, round 2<sup><i>k</i></sup> + 2 adds <em>32</em> edges. The proof finds all 16 fresh tips in the previous round and shows that each supplies two different edges.</p>
+<figure class="compact">
+<img src="../figures/powers.svg" alt="The 32 new edges at three different scales.">
+<figcaption>Each figure is scaled to fit. The dots mark every source of a new edge.</figcaption>
+</figure>
+<h3>Where could an extra tip hide?</h3>
+<p>An extra tip inside would upset the count. Compare with a pattern grown from a plus sign. Earlier work confines its fresh tips to the outer square at round 2<sup><i>k</i></sup> − 1.</p>
+<figure class="compact">
+<img src="../figures/comparison.svg" alt="Two portions of round 9 match translated portions of plus rounds 8 and 10.">
+</figure>
+<p>The teal region in the middle matches the left drawing. The blue region matches the right. A zigzag of existing edges blocks diagonals that would jump the boundary. This preserves the match from one round to the next.</p>
+<h3>Four tips in each quarter</h3>
+<p>At round 9 the four tips in one quarter are (9, 5), (9, −3), (8, −4) and (6, −4). The comparison proves the same count in general. Four quarters, four tips per quarter and two arms per tip give <b>4 × 4 × 2 = 32</b>.</p>
+<footer><span>Toothpick conjectures</span><span>2 &nbsp; / &nbsp; 4</span></footer>
+</section>
+<section>
+<header><span>OEIS A194271</span><span>03 &nbsp; / &nbsp; The formula</span></header>
+<h2>Why subtract sixteen?</h2>
+<p class="lead">Grow two triangular patterns separately. Call their new edge counts <i>b</i> for the wide triangle and <i>c</i> for the narrow one. From round 4, eight copies of their latest edges cover the new edges of the full pattern.</p>
+<div class="eq"><i>a</i>(<i>n</i>) = 4<i>b</i>(<i>n</i> − 1) + 2<i>c</i>(<i>n</i>) + 2<i>c</i>(<i>n</i> + 2) <strong>− 16</strong> &nbsp; for <i>n</i> ≥ 3</div>
+<figure>
+<img src="../figures/wedges.svg" alt="At round 13, 90 wedge contributions cover 74 edges.">
+<figcaption>The right column shows one copy of each kind. Only its newest edges enter the sum. Orange on the left marks edges that appear in two copies.</figcaption>
+</figure>
+<h3>The shared boundaries</h3>
+<p>From round 4 onward, two adjacent pieces share a tip at each of eight boundaries. Both pieces include the two arms from that tip. This adds 8 × 2 extra counts. The proof also checks that two tips proposing the same edge from opposite ends cannot create a hidden overcount.</p>
+<p>Round 3 needs a separate calculation. Some tips coincide, but the formula still gives 4 × 2 + 2 × 4 + 2 × 4 − 16 = 8.</p>
+<h3>Which tips can grow in a triangle?</h3>
+<p>Fix the origin. Start east for the wide triangle and northeast for the narrow one. Allow a tip (<i>u</i>, <i>v</i>) to grow when <i>u</i> ≥ 2|<i>v</i>| in the wide triangle, or when <i>u</i> ≤ 2<i>v</i> and <i>v</i> ≤ 2<i>u</i> in the narrow triangle. A branch may land outside. Its endpoint then stays inactive.</p>
+<footer><span>Toothpick conjectures</span><span>3 &nbsp; / &nbsp; 4</span></footer>
+</section>
+<section>
+<header><span>OEIS A194271</span><span>04 &nbsp; / &nbsp; Evidence</span></header>
+<h2>A disagreement at round 56</h2>
+<p class="lead">The published list and the growth rules agree through round 55. At round 56 the list gives <em>376</em>. The structure built from the rules gives <b>392</b>.</p>
+<table>
+<tr><th>Check</th><th>Calculation at round 56</th><th>New edges</th></tr>
+<tr><td>Direct growth</td><td>196 fresh tips × 2 arms</td><td>392</td></tr>
+<tr><td>Triangle formula</td><td>4 × 64 + 2 × 60 + 2 × 16 − 16</td><td>392</td></tr>
+<tr><td>OEIS A194271</td><td>Listed term, revision 35</td><td>376</td></tr>
+</table>
+<p>David Applegate’s generator and an independent simulation agree on the endpoints and birth rounds of all 7,757 edges present by then. An <a href="https://github.com/lefttosolve2/open-math-agents/issues/340430">earlier review</a> also reported this discrepancy. Its cause is unknown.</p>
+<h3>What Lean verifies</h3>
+<p>Lean checks the two proofs for every allowed index, starting from the explicit growth rules. The two questions share the same graph. Neither proof takes a table of counts as an assumption. The second proof uses the triangle rules on page 3.</p>
+<div class="eq"><code>./verify</code> &nbsp; <span class="small">Compile the Lean sources, replay each module and inspect axioms.</span></div>
+<p>The match between the original descriptions and the mathematical model is a separate judgment. The boundaries of the triangles were inferred from drawings and earlier formalizations. All 247 entries in the four triangle tables agree with this interpretation. Finite tests cannot establish uniqueness.</p>
+<h3>Sources and credit</h3>
+<ul class="small">
+<li>Omar E. Pol’s <a href="https://oeis.org/A194270">growth rule</a>, <a href="https://oeis.org/A194271">two conjectures</a> and the <a href="https://oeis.org/A194441">wide</a> and <a href="https://oeis.org/A194443">narrow</a> triangle counts.</li>
+<li>The first proof uses the plus-sign boundary argument from <a href="https://github.com/lefttosolve2/open-math-agents/pull/266994">DoyeonKim3604’s PR 266994</a>. Both proofs draw on earlier formalizations. See ATTRIBUTION.md for the full record.</li>
+<li>OpenAI Codex developed the arguments, Lean proofs, checks and notes under human direction. This guide makes no claim of priority or independent peer review.</li>
+</ul>
+<footer><span>Toothpick conjectures</span><span>4 &nbsp; / &nbsp; 4</span></footer>
+</section>
+</body>
+</html>
