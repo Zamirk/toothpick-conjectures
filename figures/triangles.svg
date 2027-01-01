@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1160" height="420" viewBox="0 0 1160 420" role="img" aria-labelledby="tit desc">
+<title id="tit">Two ways to grow a triangle · round 3</title><desc id="desc">Both patterns start at a fixed square. The two teal tips from round 2 lie on the dashed boundaries. Each adds two orange arms. Only the ends in the shaded region can branch next round.</desc>
+<rect width="100%" height="100%" fill="white"/>
+<g font-family="Arial, Helvetica, sans-serif">
+<path d="M580 22L580 358" stroke="#dae3e5" stroke-width="1.5" stroke-linecap="round"/>
+<clipPath id="wideArea"><rect x="145" y="58" width="330" height="306"/></clipPath>
+<g clip-path="url(#wideArea)">
+<polygon points="146,210 530,18 530,402" fill="#e2f4ef"/>
+<path d="M146 210 L530 18" stroke="#00736d" stroke-width="2.3" stroke-dasharray="7 6"/>
+<path d="M146 210 L530 402" stroke="#00736d" stroke-width="2.3" stroke-dasharray="7 6"/>
+</g>
+<text x="290" y="37" font-size="25" fill="#142f42" font-weight="700" text-anchor="middle">Wide triangle  ·  b(3) = 4</text>
+<path d="M146 210L210 210" stroke="#142f42" stroke-width="6" stroke-linecap="round" fill="none"/>
+<path d="M210 210L274 274M210 210L274 146" stroke="#798e98" stroke-width="4.5" stroke-linecap="round" fill="none"/>
+<path d="M274 338L274 274M274 274L338 274M274 146L338 146M274 146L274 82" stroke="#cf4719" stroke-width="6.5" stroke-linecap="round" fill="none"/>
+<circle cx="274" cy="274" r="7.8" fill="#00736d" stroke="white" stroke-width="1.2"/>
+<circle cx="274" cy="146" r="7.8" fill="#00736d" stroke="white" stroke-width="1.2"/>
+<rect x="139" y="203" width="14" height="14" fill="#142f42"/>
+<text x="288" y="81" font-size="19" fill="#465f6d" font-weight="500" text-anchor="start">(2, 2) stops</text>
+<text x="260" y="138" font-size="18" fill="#00736d" font-weight="700" text-anchor="end">(2, 1)</text>
+<text x="353" y="160" font-size="19" fill="#142f42" font-weight="500" text-anchor="start">(3, 1) grows</text>
+<clipPath id="narrowArea"><rect x="760" y="58" width="330" height="306"/></clipPath>
+<g clip-path="url(#narrowArea)">
+<polygon points="761,318 985,-130 1209,94" fill="#e5f0fd"/>
+<path d="M761 318 L985 -130" stroke="#2368b3" stroke-width="2.3" stroke-dasharray="7 6"/>
+<path d="M761 318 L1209 94" stroke="#2368b3" stroke-width="2.3" stroke-dasharray="7 6"/>
+</g>
+<text x="870" y="37" font-size="25" fill="#142f42" font-weight="700" text-anchor="middle">Narrow triangle  ·  c(3) = 4</text>
+<path d="M761 318L825 254" stroke="#142f42" stroke-width="6" stroke-linecap="round" fill="none"/>
+<path d="M825 254L889 254M825 254L825 190" stroke="#798e98" stroke-width="4.5" stroke-linecap="round" fill="none"/>
+<path d="M889 254L953 318M889 254L953 190M825 190L889 126M761 126L825 190" stroke="#cf4719" stroke-width="6.5" stroke-linecap="round" fill="none"/>
+<circle cx="889" cy="254" r="7.8" fill="#00736d" stroke="white" stroke-width="1.2"/>
+<circle cx="825" cy="190" r="7.8" fill="#00736d" stroke="white" stroke-width="1.2"/>
+<rect x="754" y="311" width="14" height="14" fill="#142f42"/>
+<text x="746" y="131" font-size="19" fill="#465f6d" font-weight="500" text-anchor="end">(0, 3) stops</text>
+<text x="959" y="154" font-size="19" fill="#142f42" font-weight="500" text-anchor="start">(3, 2) grows</text>
+<path d="M50 366L1110 366" stroke="#dae3e5" stroke-width="1.5" stroke-linecap="round"/>
+<rect x="160" y="387" width="13" height="13" fill="#142f42"/>
+<text x="185" y="401" font-size="21" fill="#142f42" font-weight="400" text-anchor="start">Fixed origin</text>
+<circle cx="420" cy="394" r="7.8" fill="#00736d" stroke="white" stroke-width="1.2"/>
+<text x="437" y="401" font-size="21" fill="#142f42" font-weight="400" text-anchor="start">Tips from round 2</text>
+<path d="M735 394L760 394" stroke="#cf4719" stroke-width="6.5" stroke-linecap="round"/>
+<text x="775" y="401" font-size="21" fill="#142f42" font-weight="400" text-anchor="start">Edges added in round 3</text>
+</g></svg>

@@ -67,7 +67,7 @@ for(let n=1;n<=4;n++){
 }
 finish('growth');
 
-start('Three sizes, the same count','At rounds 10, 18 and 34 the graphs have different sizes. Each contains 32 new edges in orange. Dots show their sources.',465);
+start('Three sizes, the same count','At rounds 10, 18 and 34 the graphs have different sizes. Each contains 32 new edges in orange. The teal dots mark the 16 fresh tips from rounds 9, 17 and 33, respectively.',465);
 for(const [i,n] of [10,18,34].entries()){
   const x=[192,580,968][i];
   if(i)line(x-194,25,x-194,440);
@@ -112,6 +112,54 @@ label(580,426,'Two matching regions',21,ink,700);
 label(580,456,'Orange marks their overlap.',19,muted);
 for(const x of [381,779])line(x,29,x,448);
 finish('comparison');
+
+start('Two ways to grow a triangle · round 3',
+  'Both patterns start at a fixed square. The two teal tips from round 2 lie on the dashed boundaries. Each adds two orange arms. Only the ends in the shaded region can branch next round.',420);
+line(580,22,580,358);
+for (const [series,isWide] of [[wide,true],[narrow,false]]) {
+  const x = isWide ? 146 : 761, y = isWide ? 210 : 318, scale=64;
+  const px = u => x + scale*u, py = v => y - scale*v;
+  const shade = isWide ? '#e2f4ef' : '#e5f0fd';
+  const colour = isWide ? teal : blue;
+  const ends = isWide ? [[6,3],[6,-3]] : [[3.5,7],[7,3.5]];
+  // Show just the visible part of the unbounded sector.
+  const rays = ends.map(([u,v])=>[px(u),py(v)]);
+  const clip = isWide ? 'wideArea' : 'narrowArea';
+  put('<clipPath id="'+clip+'"><rect x="'+(x-1)+'" y="58" width="330" height="306"/></clipPath>');
+  put('<g clip-path="url(#'+clip+')">');
+  put('<polygon points="'+[[x,y],...rays].map(p=>p.join(',')).join(' ')+'" fill="'+shade+'"/>');
+  for(const [a,b] of rays) put('<path d="M'+x+' '+y+' L'+a+' '+b+'" stroke="'+colour+'" stroke-width="2.3" stroke-dasharray="7 6"/>');
+  put('</g>');
+  const d=diagram(x,y,scale,0,0);
+  label(isWide?290:870,37,isWide?'Wide triangle  ·  b(3) = 4':'Narrow triangle  ·  c(3) = 4',25,ink,700);
+  d.edges(series[1].edges,ink,6);
+  d.edges(series[2].edges,'#798e98',4.5);
+  d.edges(series[3].edges,orange,6.5);
+  d.dots(series[2].tips.map(([p])=>p),teal,7.8);
+  put('<rect x="'+(x-7)+'" y="'+(y-7)+'" width="14" height="14" fill="'+ink+'"/>');
+  // The coordinate labels below are checked against the computed graph.
+  const next=series[3].tips.map(([p])=>String(p)).sort();
+  assert.deepEqual(next,isWide?['3,-1','3,1']:['2,3','3,2']);
+  assert.equal(series[3].edges.length,4);
+  assert.equal(series[2].tips.length,2);
+  if(isWide) {
+    assert(series[3].edges.some(e=>key(e)==='2,1/2,2'));
+    label(px(2)+14,py(2)-1,'(2, 2) stops',19,muted,500,'start');
+    label(px(2)-14,py(1)-8,'(2, 1)',18,teal,700,'end');
+    label(px(3)+15,py(1)+14,'(3, 1) grows',19,ink,500,'start');
+  } else {
+    label(px(0)-15,py(3)+5,'(0, 3) stops',19,muted,500,'end');
+    label(px(3)+6,py(2)-36,'(3, 2) grows',19,ink,500,'start');
+  }
+}
+line(50,366,1110,366);
+put('<rect x="160" y="387" width="13" height="13" fill="'+ink+'"/>');
+label(185,401,'Fixed origin',21,ink,400,'start');
+dot(420,394,teal,7.8);
+label(437,401,'Tips from round 2',21,ink,400,'start');
+line(735,394,760,394,orange,6.5);
+label(775,401,'Edges added in round 3',21,ink,400,'start');
+finish('triangles');
 
 start('How eight wedges make round 13','Wide copies contribute 48 edges. The narrow copies contribute 16 and 26. Sixteen shared edges in orange are counted twice. There are 74 different new edges.',636);
 const {values,sum,copies}=G.mosaic(model,13);

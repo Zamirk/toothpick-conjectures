@@ -4,7 +4,7 @@ Omar E. Pol’s [A194271](https://oeis.org/A194271) counts the sticks added to [
 
 **The key is the round just before the count.** At round $2^k+1$, exactly 16 newly reached points have just one incident stick. Each has a diagonal coming in and can send out two ordinary sticks. That gives $16\times 2=32$ new sticks.
 
-![Rounds 10, 18 and 34 each add 32 edges from the 16 marked tips.](figures/powers.svg)
+![The teal dots mark 16 tips from the previous round. They produce the 32 orange edges shown at rounds 10, 18 and 34.](figures/powers.svg)
 
 The difficult part is ruling out extra tips inside the figure. We do this by comparing pieces of the figure with a second pattern, grown from a plus sign. The comparison uses that pattern at two different ages. It works round by round, so an interior tip cannot escape the count.
 

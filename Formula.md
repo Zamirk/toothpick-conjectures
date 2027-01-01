@@ -1,16 +1,6 @@
 # Why the correction is always 16
 
-**Theorem.** For the single diagonal in [A194270](https://oeis.org/A194270) and the two independently grown triangles defined below, the number of new edges in every round $n\ge3$ satisfies
-
-$$
-\boxed{a(n)+16=4b(n-1)+2c(n)+2c(n+2).}
-$$
-
-The four wide wedges and four narrow wedges fit together with shared boundaries. From round 4 onward each of the eight boundaries contributes two edges to both neighboring wedges. Counting the figure once therefore removes 16 from the sum. The first case, round 3, gives the same correction by direct calculation.
-
-![The 74 new edges in round 13. Orange edges occur twice in the wedge sum.](figures/wedges.svg)
-
-At round 13 the wide triangle contributes 12 edges per copy. Two narrow copies contribute 8 each and two contribute 13 each. The sum is 90, including 16 extra counts. There are 74 different new edges. This illustration is a finite example. The [Lean theorem](Proofs/Identity.lean) covers every round from 3 onward.
+The second question asks whether eight smaller patterns can count every new edge of the single-diagonal figure. First we need to say how each pattern grows.
 
 ## 1. Three independent growth rules
 
@@ -24,9 +14,25 @@ An edge is undirected. Merge equal proposals, exclude occupied edges, and reject
 | $b(n)$, [A194441](https://oeis.org/A194441) | $(1,0)$ | $(u,v)\ne(0,0)$ and $2\lvert v\rvert\le u$ |
 | $c(n)$, [A194443](https://oeis.org/A194443) | $(1,1)$ | $(u,v)\ne(0,0)$, $u\le2v$ and $v\le2u$ |
 
+![The wide and narrow triangles at round 3. Teal dots mark the tips from round 2, and orange marks the new edges.](figures/triangles.svg)
+
 The wedge inequalities apply to the **source**. A new edge can end beyond a boundary. Its far endpoint then stays inactive. Pol describes the wedges with drawings and prose. The [source audit](Audit.md) explains the interpretation and the evidence for it.
 
 Each count is a first difference of a cumulative graph. The single seed uses [Actual](Proofs/Actual.lean). The triangle recursions in [WedRules](Proofs/WedRules.lean) scan eligible degree-one points. The equivalence with scanning only fresh tips follows from `same_graph` and [wedgeFresh](Proofs/WedFresh.lean). All sources of accepted edges are fresh. A blocked tip cannot lose its blocker later.
+
+### The counting formula
+
+**Theorem.** For the single diagonal in [A194270](https://oeis.org/A194270) and the two independently grown triangles above, the number of new edges in every round $n\ge3$ satisfies
+
+$$
+\boxed{a(n)+16=4b(n-1)+2c(n)+2c(n+2).}
+$$
+
+The four wide wedges and four narrow wedges fit together with shared boundaries. From round 4 onward each of the eight boundaries contributes two edges to both neighboring wedges. Counting the figure once therefore removes 16 from the sum. The first case, round 3, gives the same correction by direct calculation.
+
+![The 74 new edges in round 13. Orange edges occur twice in the wedge sum.](figures/wedges.svg)
+
+At round 13 the wide triangle contributes 12 edges per copy. Two narrow copies contribute 8 each and two contribute 13 each. The sum is 90, including 16 extra counts. There are 74 different new edges. This illustration is a finite example. The [Lean theorem](Proofs/Identity.lean) covers every round from 3 onward.
 
 ## 2. Compare each wedge to a plus sign
 

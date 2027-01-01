@@ -16,7 +16,7 @@ An [earlier investigation](https://github.com/lefttosolve2/open-math-agents/issu
 
 ## Look one step back
 
-In the simulator, step from round 9 to 10. Only 16 points can produce the new arms. The same thing happens from 17 to 18 and from 33 to 34.
+In the simulator, step from round 17 to 18. The 16 teal dots in the round 18 picture mark the tips that grew from round 17. Each adds two orange edges. Step forward to round 19 and the dots move to the 24 fresh tips left by round 18. The table pairs each set of tips with the round in which it branches.
 
 | Round before | Tips that can grow | Next round | New edges | Total after |
 |---:|---:|---:|---:|---:|
@@ -42,7 +42,11 @@ Consequently, a tip inside a region sees the same neighbors and crossing tests i
 
 ## Reuse the comparison at every round
 
-For the second question, keep the same regions and count all their new edges. Each part can be grown separately, starting from a short stick with a fixed back end. Two of the narrow parts are two rounds ahead of the other two. That explains why the formula contains both $c(n)$ and $c(n+2)$.
+For the second question, keep the same regions and count all their new edges. Grow the wide triangle from a horizontal stick and the narrow triangle from a diagonal. Keep each stick’s back end fixed. A tip may branch on or inside its triangle, even if an arm lands outside.
+
+![Round 3 in each triangle. Two orange branches in each drawing land outside the shaded region and stop.](figures/triangles.svg)
+
+Each of the eight parts can now be grown separately. Two of the narrow parts are two rounds ahead of the other two. That explains why the formula contains both $c(n)$ and $c(n+2)$.
 
 ![At round 13 the sum of all eight contributions exceeds the actual count by 16.](figures/wedges.svg)
 

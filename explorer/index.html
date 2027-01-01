@@ -54,7 +54,7 @@
     </div>
     <div class="stats" aria-live="polite" aria-atomic="true">
       <div><strong id="added"></strong><span>New edges</span></div>
-      <div><strong id="tips"></strong><span id="middle">Prior tips</span></div>
+      <div><strong id="tips"></strong><span id="middle">Tips from 9</span></div>
       <div><strong id="total"></strong><span>Total edges</span></div>
     </div>
     <article id="why"></article>
@@ -75,15 +75,16 @@
       </section>
       <section>
         <h3>Find every tip</h3>
-        <p>One round after each power of two from 8 onward, exactly four tips remain in each quarter. Comparing the pattern with two ages of a plus sign rules out extra tips inside. Each tip adds two edges.</p>
+        <p>Earlier work locates the tips of a growing plus sign just before a power of two. We compare the single diagonal with that pattern at two different ages. This gives four tips in each quarter one round after each power of two from 8 onward.</p>
         <button data-example="9">Step from 9 to 10 →</button>
       </section>
       <section>
         <h3>Grow eight pieces</h3>
-        <p>Four wide copies begin along an axis. Four narrow ones begin on a diagonal, with two copies two rounds ahead of the others. From round 4, every neighboring pair shares two edges. Subtract 16 from their sum.</p>
+        <p>Start the wide triangle horizontally and the narrow triangle diagonally. Fix the back of each seed. A branch can land outside its triangle, but it stops there. We prove that from round 4 the eight pieces overlap by exactly 16 edges.</p>
         <button data-example="13">Split round 13 →</button>
       </section>
     </div>
+    <p class="credit">Omar E. Pol proposed both formulas. These proofs build on earlier work on the plus sign and the two triangles. The illustrated notes give sources and explain the choice of boundaries. Priority remains unconfirmed.</p>
   </details>
 </main>
 <footer><span>Finite simulation · For the proofs, see the illustrated notes and Lean sources.</span>

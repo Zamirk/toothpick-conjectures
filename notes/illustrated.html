@@ -15,6 +15,11 @@ footer {position:absolute;bottom:12mm;left:17mm;right:17mm;border-top:1px solid 
 h1,h2,h3,p,figure {margin:0}
 h1,h2 {font-weight:normal;font-size:42px;line-height:1.12;letter-spacing:-1.3px;margin:0 0 15px}
 h1 {font-size:52px}
+.seeds img {width:86%;margin:auto}
+.assembly img {width:83%;margin:auto}
+.assembly {margin:5px 0}
+.seeds {margin:6px 0}
+section:nth-of-type(3) .eq {margin:8px 0;padding-block:9px}
 h3 {font:700 19px/1.25 Arial,sans-serif;margin:16px 0 6px}
 p+p {margin-top:10px}
 .lead {font-size:19.5px;line-height:1.43}
@@ -50,7 +55,7 @@ td:last-child, th:last-child {text-align:right}
 <p class="lead">Start with one diagonal on squared paper. At rounds 10, 18 and 34 the pattern adds exactly <em>32 edges</em>. The pattern keeps getting bigger. Why does that number keep coming back?</p>
 <figure>
 <img src="../figures/growth.svg" alt="The initial diagonal and the next three generations.">
-<figcaption>Read from left to right. Teal dots mark the tips that can grow. Orange shows what they add.</figcaption>
+<figcaption>Teal dots mark the previous round’s fresh tips. Orange marks this round’s new edges.</figcaption>
 </figure>
 <h3>One step at a time</h3>
 <p>Both ends of the seed can grow. A <b>fresh tip</b> is a point first reached in the last round with just one stick attached. Follow the incoming stick, turn 45° left and right, and draw each arm to the nearest grid point. Diagonal and straight arms alternate.</p>
@@ -67,8 +72,8 @@ td:last-child, th:last-child {text-align:right}
 <h2>Count the tips one round earlier</h2>
 <p class="lead">For every integer <i>k</i> ≥ 3, round 2<sup><i>k</i></sup> + 2 adds <em>32</em> edges. The proof finds all 16 fresh tips in the previous round and shows that each supplies two different edges.</p>
 <figure class="compact">
-<img src="../figures/powers.svg" alt="The 32 new edges at three different scales.">
-<figcaption>Each figure is scaled to fit. The dots mark every source of a new edge.</figcaption>
+<img src="../figures/powers.svg" alt="Sixteen tips from rounds 9, 17 and 33 produce the 32 orange edges in rounds 10, 18 and 34.">
+<figcaption>The middle picture shows the 16 tips from round 17 in teal. They add 32 orange edges in round 18, leaving 24 fresh tips for round 19.</figcaption>
 </figure>
 <h3>Where could an extra tip hide?</h3>
 <p>An extra tip inside would upset the count. Compare with a pattern grown from a plus sign. Earlier work confines its fresh tips to the outer square at round 2<sup><i>k</i></sup> − 1.</p>
@@ -83,17 +88,19 @@ td:last-child, th:last-child {text-align:right}
 <section>
 <header><span>OEIS A194271</span><span>03 &nbsp; / &nbsp; The formula</span></header>
 <h2>Why subtract sixteen?</h2>
-<p class="lead">Grow two triangular patterns separately. Call their new edge counts <i>b</i> for the wide triangle and <i>c</i> for the narrow one. From round 4, eight copies of their latest edges cover the new edges of the full pattern.</p>
-<div class="eq"><i>a</i>(<i>n</i>) = 4<i>b</i>(<i>n</i> − 1) + 2<i>c</i>(<i>n</i>) + 2<i>c</i>(<i>n</i> + 2) <strong>− 16</strong> &nbsp; for <i>n</i> ≥ 3</div>
-<figure>
-<img src="../figures/wedges.svg" alt="At round 13, 90 wedge contributions cover 74 edges.">
-<figcaption>The right column shows one copy of each kind. Only its newest edges enter the sum. Orange on the left marks edges that appear in two copies.</figcaption>
+<p>Grow two patterns separately. Keep the back end of each seed fixed at the origin. Start the <b>wide triangle</b> with a horizontal stick pointing right and the <b>narrow triangle</b> with a diagonal pointing up and right. Their new edge counts are <i>b</i> and <i>c</i>.</p>
+<figure class="seeds">
+<img src="../figures/triangles.svg" alt="Two teal tips from round 2 send four orange arms into and beyond each shaded region in round 3.">
+<figcaption>Only tips on or inside the dashed boundaries may branch. Both arms from (2, 1) in the wide triangle count. The one ending at (2, 2) stops. The one ending at (3, 1) can grow again.</figcaption>
 </figure>
-<h3>The shared boundaries</h3>
-<p>From round 4 onward, two adjacent pieces share a tip at each of eight boundaries. Both pieces include the two arms from that tip. This adds 8 × 2 extra counts. The proof also checks that two tips proposing the same edge from opposite ends cannot create a hidden overcount.</p>
-<p>Round 3 needs a separate calculation. Some tips coincide, but the formula still gives 4 × 2 + 2 × 4 + 2 × 4 − 16 = 8.</p>
-<h3>Which tips can grow in a triangle?</h3>
-<p>Fix the origin. Start east for the wide triangle and northeast for the narrow one. Allow a tip (<i>u</i>, <i>v</i>) to grow when <i>u</i> ≥ 2|<i>v</i>| in the wide triangle, or when <i>u</i> ≤ 2<i>v</i> and <i>v</i> ≤ 2<i>u</i> in the narrow triangle. A branch may land outside. Its endpoint then stays inactive.</p>
+<p class="small">For a fresh tip (<i>u</i>, <i>v</i>), the wide rule is <i>u</i> ≥ 2|<i>v</i>|. The narrow rule is <i>u</i> ≤ 2<i>v</i> and <i>v</i> ≤ 2<i>u</i>.</p>
+<h3>Count the newest edges in eight pieces</h3>
+<div class="eq"><i>a</i>(<i>n</i>) = 4<i>b</i>(<i>n</i> − 1) + 2<i>c</i>(<i>n</i>) + 2<i>c</i>(<i>n</i> + 2) <strong>− 16</strong> &nbsp; for <i>n</i> ≥ 3</div>
+<figure class="assembly">
+<img src="../figures/wedges.svg" alt="At round 13, 90 wedge contributions cover 74 edges. Orange marks edges counted twice.">
+</figure>
+<p>From round 4 onward, two pieces share a tip at each of eight boundaries. Both pieces count its two orange arms. Subtract 8 × 2 to count each edge once.</p>
+<p>At round 3 some tips coincide. Counting directly gives 4 × 2 + 2 × 4 + 2 × 4 − 16 = 8.</p>
 <footer><span>Toothpick conjectures</span><span>3 &nbsp; / &nbsp; 4</span></footer>
 </section>
 <section>
@@ -111,12 +118,10 @@ td:last-child, th:last-child {text-align:right}
 <p>Lean checks the two proofs for every allowed index, starting from the explicit growth rules. The two questions share the same graph. Neither proof takes a table of counts as an assumption. The second proof uses the triangle rules on page 3.</p>
 <div class="eq"><code>./verify</code> &nbsp; <span class="small">Compile the Lean sources, replay each module and inspect axioms.</span></div>
 <p>The match between the original descriptions and the mathematical model is a separate judgment. The boundaries of the triangles were inferred from drawings and earlier formalizations. All 247 entries in the four triangle tables agree with this interpretation. Finite tests cannot establish uniqueness.</p>
-<h3>Sources and credit</h3>
-<ul class="small">
-<li>Omar E. Pol’s <a href="https://oeis.org/A194270">growth rule</a>, <a href="https://oeis.org/A194271">two conjectures</a> and the <a href="https://oeis.org/A194441">wide</a> and <a href="https://oeis.org/A194443">narrow</a> triangle counts.</li>
-<li>The first proof uses the plus-sign boundary argument from <a href="https://github.com/lefttosolve2/open-math-agents/pull/266994">DoyeonKim3604’s PR 266994</a>. Both proofs draw on earlier formalizations. See ATTRIBUTION.md for the full record.</li>
-<li>OpenAI Codex developed the arguments, Lean proofs, checks and notes under human direction. This guide makes no claim of priority or independent peer review.</li>
-</ul>
+<h3>Earlier work and this project</h3>
+<p>Omar E. Pol gave the <a href="https://oeis.org/A194270">growth rule</a> and <a href="https://oeis.org/A194271">both conjectures</a>. Earlier work supplied the <a href="https://github.com/lefttosolve2/open-math-agents/pull/266994">plus-sign boundary theorem</a> used on page 2 and models for the <a href="https://oeis.org/A194441">wide</a> and <a href="https://oeis.org/A194443">narrow</a> triangles.</p>
+<p>This project locates all 16 tips for the single diagonal. It also proves that the eight pieces cover each new edge and explains exactly which edges count twice.</p>
+<p class="small">OpenAI Codex developed the arguments, Lean proofs, checks and notes under human direction. See ATTRIBUTION.md for detailed credits. Priority remains unconfirmed.</p>
 <footer><span>Toothpick conjectures</span><span>4 &nbsp; / &nbsp; 4</span></footer>
 </section>
 </body>

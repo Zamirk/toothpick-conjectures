@@ -69,7 +69,7 @@ lake env bash -eu -c '
 
 ## Regenerate the illustrations
 
-Run `node scripts/figures.js` from the root to redraw the five SVGs. Open [the print source](../notes/illustrated.html) in Chrome and print to PDF with A4 paper, no margins, background graphics on and browser headers and footers off. The included PDF uses Georgia and Arial. Check all four pages after printing since fonts and print engines vary.
+Run `node scripts/figures.js` from the root to redraw the six SVGs. Open [the print source](../notes/illustrated.html) in Chrome and print to PDF with A4 paper, no margins, background graphics on and browser headers and footers off. The included PDF uses Georgia and Arial. Check all four pages after printing since fonts and print engines vary.
 
 ## Preview the interactive page
 

@@ -79,7 +79,7 @@ function draw() {
   canvas.style.cursor = zoom > 1 ? (drag ? 'grabbing' : 'grab') : 'default';
   canvas.style.touchAction = zoom > 1 ? 'none' : 'auto';
   const info = split ? '16 orange edges lie in two wedges.' :
-    (round>1 ? sources.length+' dots mark the previous round’s fresh tips.' : 'The seed is a single diagonal.');
+    (round>1 ? sources.length+' teal dots mark fresh tips from round '+(round-1)+'.' : 'The seed is a single diagonal.');
   const focus = selected===-1 ? '' : ' Focus on '+labels[selected].toLowerCase()+' edges.';
   canvas.setAttribute('aria-label', 'Round '+round+'. '+frame.edges.length+' new edges, '+frame.total+' in total. '+info+focus);
 }
@@ -117,8 +117,8 @@ function growthText() {
   if (round===2) return ['Two ends, four branches','From each dot, turn 45° left and right from the forward direction. Each arm reaches the next lattice point. All four appear together.'];
   if (round===56) return ['Why 392 instead of 376?','The OEIS table lists 376. The 196 tips in round 55 each send two distinct arms, giving <b>392</b>. The wedge sum agrees. The cause of the mismatch is unknown.'];
   if (dyadic(round)) return ['Why exactly 32?',
-    'This is 2<sup>'+Math.log2(round-2)+'</sup> + 2. The teal dots mark all <b>16 fresh tips</b> at round '+(round-1)+'. Each sends out two orange edges.',
-    'The proof rules out extra tips inside the figure. Choose 18, 34, 66 or 130 to compare.'];
+    'This is 2<sup>'+Math.log2(round-2)+'</sup> + 2. The teal dots mark the <b>16 fresh tips from round '+(round-1)+'</b>. Each adds two orange edges in round '+round+'.',
+    'Round '+round+' leaves <b>'+full[round].tips.length+' fresh tips</b>.'+ (round<limit ? ' Step to round '+(round+1)+' to see them marked in teal.' : ' They can branch in round '+(round+1)+'.')];
   if (dyadic(round+1)) return ['One round before 32','Only 16 newly reached points have a single incoming edge. Step forward to see all 16 marked as dots.'];
   if (round===11) return ['Another 32','Round 11 also adds 32 edges. The theorem guarantees this count two rounds after each power of two from 8 onward. Other rounds can share the count.'];
   const gap = tips*2-count;
@@ -157,21 +157,23 @@ function thumbnail(canvas,frames,n,colour) {
 
 function describe() {
   const wedge = mode==='wedges', split = wedge && round>=4;
-  $('middle').textContent = wedge && parts ? 'Wedge sum' : 'Prior tips';
+  const sourceLabel = 'Tips from '+(round-1);
+  $('middle').textContent = wedge && parts ? 'Wedge sum' : sourceLabel;
   $('tips').textContent = number(wedge && parts ? parts.sum : full[round-1].tips.length);
   $('legend').innerHTML = (split ? labels.map((s,i)=>['w'+i,s]) :
-    round===1 ? [['new','Seed']] : [['old','Older edges'],['dot','Prior tips'],['new','New edges']])
+    round===1 ? [['new','Seed']] : [['old','Older edges'],['dot',sourceLabel],['new','New edges']])
     .map(([cls,s])=>'<span><i class="'+cls+'"></i>'+s+'</span>').join('');
+  const intro = '<p class="hint">Fix one end of the seed. Start horizontally for a wide wedge or diagonally for a narrow one. Only tips on or inside a wedge can branch.</p>';
   if (!split) {
     const [title,...body] = !wedge ? growthText() : round===3 ?
       ['The first case is special','Some boundary tips coincide. Count directly from the three growth rules. The sum is 4 × 2 + 2 × 4 + 2 × 4 = 24. Removing 16 leaves 8 new edges.','The eight separate boundaries appear in round 4.'] :
       ['Before the formula','The identity starts at round 3. Step forward to see the base case and the eight pieces that fit together from round 4 onward.'];
-    $('why').innerHTML='<h3>'+title+'</h3>'+body.map(s=>'<p>'+s+'</p>').join('');
+    $('why').innerHTML=(wedge ? intro : '')+'<h3>'+title+'</h3>'+body.map(s=>'<p>'+s+'</p>').join('');
     return;
   }
   const names = ['Wide · round '+(round-1),'Narrow · round '+round,'Narrow · round '+(round+2),'Counted twice'];
   const terms = parts.values.map((v,i)=>(i===0?4:2)+' × '+v).concat('−16');
-  $('why').innerHTML='<h3>'+parts.sum+' − 16 = '+full[round].edges.length+' edges</h3>'+
+  $('why').innerHTML=intro+'<h3>'+parts.sum+' − 16 = '+full[round].edges.length+' edges</h3>'+
     '<div class="layers">'+names.map((s,i)=>'<button aria-pressed="false"><i class="w'+i+'"></i>'+(i<3?'<canvas aria-hidden="true"></canvas>':'')+'<span>'+s+'</span><small>'+terms[i]+'</small></button>').join('')+
     '</div><p class="hint">Each of eight boundaries shares two orange edges. Select a row to isolate its contribution. Select it again to see all eight wedges.</p>';
   const buttons = [...document.querySelectorAll('.layers button')];

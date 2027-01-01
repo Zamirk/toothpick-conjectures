@@ -128,6 +128,13 @@ footer {gap:12px;padding:15px 3px 22px}
   .guide summary {padding:15px 16px}
 }
 @media (max-width:359px) {
+  h2 {font-size:27px}
+  .stats {grid-template-columns:1fr 1.06fr 1fr}
+  .stats span {font-size:12px}
+  .stats strong {font-size:27px}
   .layers canvas {width:32px;height:33px}
   .layers button,.layers button small {font-size:13px;gap:5px}
 }
+article .hint+h3 {margin-top:12px}
+.guide .credit {font-size:14px;padding:0 26px 20px}
+@media (max-width:790px) {.guide .credit {padding:0 16px 16px}}

@@ -52,6 +52,10 @@ for (const [n,f] of data.full.entries()) {
     assert(data.full[n-1].tips.every(([,d]) => d%2===1));
   }
 }
+// The dots in picture n belong to round n-1. Round 18 leaves a different set.
+assert.equal(data.full[17].tips.length,16);
+assert.equal(data.full[18].tips.length,24);
+assert.equal(data.full[19].edges.length,48);
 assert.equal(data.full[56].edges.length,392);
 assert.equal(data.full[56].total,7757);
 console.log('Simulator matches the Python edge and tip sets for all displayed rounds.');
