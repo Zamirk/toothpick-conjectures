@@ -1,10 +1,12 @@
 # Why 32 toothpicks keep coming back
 
+[![Lean verification](https://github.com/Zamirk/toothpick-conjectures/actions/workflows/verify.yml/badge.svg?branch=main&event=push)](https://github.com/Zamirk/toothpick-conjectures/actions/workflows/verify.yml)
+
 **Start with one diagonal on squared paper. At rounds 10, 18 and 34 the pattern adds exactly 32 edges. Does this happen two rounds after every power of two from 8 onward?**
 
 **Yes.** One round earlier, exactly 16 tips can grow. Each adds two distinct edges. A second proof counts the new edges at **every round from 3 onward** using two smaller patterns.
 
-[Illustrated note · PDF](Toothpick-conjectures.pdf) · [Interactive explorer](#try-the-explorer) · [Both theorems](Proofs/Both.lean) · [Lean audit](verification/lean.txt) · [Earlier work](ATTRIBUTION.md)
+[Illustrated note · PDF](Toothpick-conjectures.pdf) · [Proof walkthrough](#walk-through-the-proof) · [Growth explorer](#try-the-explorer) · [Both theorems](Proofs/Both.lean) · [Lean audit](verification/lean.txt) · [Earlier work](ATTRIBUTION.md)
 
 ![The 16 tips from rounds 9, 17 and 33 produce 32 new edges in rounds 10, 18 and 34, respectively.](figures/powers.svg)
 
@@ -41,7 +43,7 @@ $$
 
 Finding sixteen tips near the outside is only half the problem. **How do we know there are no more inside?**
 
-Grow another pattern from a plus sign. At round 9 the teal part of the single-diagonal figure matches part of the plus sign at round 8. The blue part matches a different region at round 10. These comparisons persist as the patterns grow.
+Grow another pattern from a plus sign. At round 9 the teal part of the single-diagonal figure matches part of the plus sign at round 8. The blue part matches a different region at round 10. These comparisons persist as the patterns grow. [Try both overlays in the walkthrough.](#walk-through-the-proof)
 
 ![The two highlighted regions in round 9 match translated portions of plus rounds 8 and 10. The shared boundary is orange.](figures/comparison.svg)
 
@@ -58,7 +60,7 @@ Grow two smaller patterns on separate grids. In each, keep the back end of the f
 
 ![At round 3 both triangles send orange branches from the two teal tips of round 2. Two branches in each pattern end outside the shaded region.](figures/triangles.svg)
 
-The boundary test applies where a branch **starts**. In the wide triangle, both orange edges from $(2,1)$ count. The tip at $(3,1)$ can branch next round. The tip at $(2,2)$ lies outside and stops.
+The boundary test applies where a branch **starts**. In the wide triangle, both orange edges from $(2,1)$ count. The tip at $(3,1)$ can branch next round. The tip at $(2,2)$ lies outside and stops. [Four alternative rules](Audit.md#which-boundary-rule-fits) disagree with both tables by round 4.
 
 Under [these boundary rules](Formula.md#1-three-independent-growth-rules), the second conjecture simplifies to
 
@@ -74,9 +76,19 @@ From round 4 onward, **eight boundaries each share two edges**. Each orange edge
 
 [Read the proof](Formula.md) · [Original signed formula in Lean](Proofs/Identity.lean) · [Triangle definitions](Proofs/WedRules.lean)
 
+## Walk through the proof
+
+Open [explorer/proof.html](explorer/proof.html) in a browser from a local copy. Both interactive pages run offline. On GitHub, use **Code → Download ZIP** and unzip the folder first.
+
+1. Choose **8**. Find the four fresh tips in the right quarter of round 9.
+2. Select **Earlier plus** and drag the slider. All 71 highlighted edges fit. Repeat with **Later plus** for another region of 29 edges.
+3. Follow the shared zigzag. In **Count the arms**, reveal all 16 tips and their 32 branches.
+
+Switch to **16** or **32** to try larger examples. Each step has an expandable explanation of the [general argument](Power.md). The diagrams illustrate the proof for selected rounds.
+
 ## Try the explorer
 
-Open [explorer/index.html](explorer/index.html) in a browser from a local copy. No installation or server is needed. GitHub’s file viewer shows the source.
+Open [explorer/index.html](explorer/index.html) or select **Growth explorer** in the walkthrough.
 
 1. Step from **17 to 18 to 19**. Watch the teal dots change from 16 in the round 18 picture to 24 in round 19.
 2. Select **Eight wedges** at round **13**. Choose **Counted twice** to isolate the 16 shared edges.
@@ -94,14 +106,18 @@ The explorer computes the geometry through round 130. [How we went from those ex
 
 ## Verify the proofs
 
-From the repository root with Bash, Git, Python 3.10+ and [elan](https://github.com/leanprover/elan) installed, run
+From the repository root with Bash, Git, Python 3.10+ and [elan](https://github.com/leanprover/elan) installed, run the joint check or choose one proof.
 
 ```sh
-./verify
+./verify             # Both theorems together · 34 modules
+./verify --power     # Question 1 · 32 new edges · 22 modules
+./verify --formula   # Question 2 · all rounds from 3 · 20 modules
 ```
 
-This downloads the pinned Lean and Mathlib dependencies, builds all 34 proof modules from source, replays each with Lean’s kernel and checks the reported axioms. The [local build and replay](verification/lean.txt) passed with Lean 4.33.1 and preinstalled Mathlib v4.33.1. The [joint theorem](Proofs/Both.lean) quantifies over all admissible indices. It uses only propositional extensionality, classical choice and quotient soundness.
+Each command downloads the pinned dependencies, builds the selected modules from source, replays each with Lean’s kernel and checks the reported axioms. The [local build and replay](verification/lean.txt) passed with Lean 4.33.1 and preinstalled Mathlib v4.33.1. The [joint theorem](Proofs/Both.lean) quantifies over all admissible indices. It uses only propositional extensionality, classical choice and quotient soundness.
 
-For quick checks with Python and Node.js 20+, run `./test`. It checks the source manifest, numerical examples, simulator and figures. It does not compile Lean.
+For quick checks with Python and Node.js 20+, run `./test`. It checks the source manifest, numerical examples, triangle rules, simulator, walkthrough and figures. It does not compile Lean.
 
 [Reproduction guide](verification/README.md) · [Power-of-two audit](Verification.md) · [Formula audit](Audit.md) · [Verification workflow](.github/workflows/verify.yml)
+
+[Cite this project](CITATION.cff) · [License scope](LICENSE.md) · [Attribution](ATTRIBUTION.md)

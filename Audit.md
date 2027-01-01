@@ -25,6 +25,23 @@
 
 For both triangles the endpoint at the back of the seed never branches. A permitted source may send an edge beyond a sloping boundary. The destination can grow later only if it qualifies as a source. Each of these choices is explicit in the recursions. Identifying these graphs with the OEIS names requires human judgment. That identification is separate from Lean’s mathematical premises.
 
+## Which boundary rule fits?
+
+[Regrow both triangles](checks/boundaries.py) with one change at a time. For each variant the first disagreement with the published increments occurs at the same round in [A194441](data/A194441.seq) and [A194443](data/A194443.seq). All counts in this table are **per triangle**.
+
+| Change to the rule | First disagreement | New edges | Published |
+|---|---:|---:|---:|
+| Let the back of the seed branch too | 2 | 4 | 2 |
+| Exclude tips on the boundary | 3 | 0 | 4 |
+| Require both ends of a branch to be inside or on the boundary | 3 | 2 | 4 |
+| Allow every fresh tip after round 1, even outside the triangle | 4 | 8 | 4 |
+
+![The two boundary tips in each triangle produce four edges in round 3. Two end outside.](figures/triangles.svg)
+
+The point $(2,1)$ is a boundary tip in both drawings. Its two new branches end at $(3,1)$ and $(2,2)$ in the wide triangle, or $(3,2)$ and $(3,0)$ in the narrow one. Each pair has one endpoint outside. Clipping those branches loses half the edges. Allowing those endpoints to branch next round doubles the count.
+
+Run `python3 -B checks/boundaries.py` from the repository root. The program generates each graph before comparing counts. The comparisons rule out these four alternatives. Finite agreement cannot uniquely determine a growth rule.
+
 ## Independent finite evidence
 
 The [Lean evaluation](checks/WedEval.lean) computed the first 15 increments directly with the definitions of $b,c$. It then iterated the identical wedge update once per round for the longer lists. The [comparison](checks/Values.txt) matched all 247 published values in the four triangle snapshots.
@@ -63,7 +80,7 @@ The drawings and finite matches strongly support these boundary rules. They cann
 
 ## Prior work and attribution
 
-This proof builds on substantial prior work. The [source record](ATTRIBUTION.md) gives the provenance of the nine shared files. The grid primitives come from [A194435](https://github.com/lefttosolve2/open-math-agents/blob/a9be4ed30f90dbf56b33f1bf7da81c58718220ff/statements/oeis-a194435.lean). The plus-sign geometry and comparison method draw on [PR 266994](https://github.com/lefttosolve2/open-math-agents/pull/266994), especially [its H2 file](https://github.com/lefttosolve2/open-math-agents/blob/a9be4ed30f90dbf56b33f1bf7da81c58718220ff/proofs/oeis-a194435.R1.H2.R1.H2.lean), at commit `a9be4ed30f90dbf56b33f1bf7da81c58718220ff`. The conventions for the wide and narrow figures also appear in [PR 262196](https://github.com/lefttosolve2/open-math-agents/pull/262196) and [PR 263293](https://github.com/lefttosolve2/open-math-agents/pull/263293). The code retains contributor credits. The upstream [license](LICENSE-OMA) is included.
+This proof builds on substantial prior work. The [source record](ATTRIBUTION.md) gives the provenance of the nine shared files. The grid primitives come from [A194435](https://github.com/lefttosolve2/open-math-agents/blob/a9be4ed30f90dbf56b33f1bf7da81c58718220ff/statements/oeis-a194435.lean). The plus-sign geometry and comparison method draw on [PR 266994](https://github.com/lefttosolve2/open-math-agents/pull/266994), especially [its H2 file](https://github.com/lefttosolve2/open-math-agents/blob/a9be4ed30f90dbf56b33f1bf7da81c58718220ff/proofs/oeis-a194435.R1.H2.R1.H2.lean), at commit `a9be4ed30f90dbf56b33f1bf7da81c58718220ff`. The conventions for the wide and narrow figures also appear in [PR 262196](https://github.com/lefttosolve2/open-math-agents/pull/262196) and [PR 263293](https://github.com/lefttosolve2/open-math-agents/pull/263293). The code retains contributor credits. The upstream [license](LICENSES/Apache-2.0.txt) is included.
 
 The [search record](PRIOR.md) and follow-up checks of OEIS, public literature and repository references found no earlier proof of this exact all-round identity. Priority remains unverified. The [Left to Solve listing](https://lefttosolve.com/p/oeis-a194271) previously checked a bounded table statement for the other question. Neither its proof nor a table definition of the wide triangle is used here.
 

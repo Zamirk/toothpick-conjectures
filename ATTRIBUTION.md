@@ -13,7 +13,7 @@ The first proof uses a previously formalized boundary theorem. The second uses t
 
 ## Lean dependencies and changes
 
-Both proofs use earlier work extensively. The sources below are from the public [open-math-agents repository](https://github.com/lefttosolve2/open-math-agents) under its [Apache 2.0 license](LICENSE-OMA). Comments within the files retain the contributing authors and more detailed upstream references.
+Both proofs use earlier work extensively. The sources below are from the public [open-math-agents repository](https://github.com/lefttosolve2/open-math-agents) under its [Apache 2.0 license](LICENSES/Apache-2.0.txt). Comments within the files retain the contributing authors and more detailed upstream references.
 
 | Local sources | Provenance and changes |
 |---|---|

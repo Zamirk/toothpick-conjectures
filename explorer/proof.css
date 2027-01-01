@@ -1,0 +1,95 @@
+.walk {--blue:#205fa6;--tint:#edf5f2}
+.walk main {grid-template-columns:minmax(0,1.76fr) minmax(355px,1fr)}
+.chapters {grid-column:1/-1;display:grid;grid-template-columns:repeat(5,1fr);border-bottom:1px solid var(--line)}
+.chapters button {display:flex;gap:10px;justify-content:center;align-items:center;border:0;border-radius:0;padding:16px 6px;font-size:14px;color:var(--muted)}
+.chapters span {border:1px solid var(--line);border-radius:50%;min-width:26px;line-height:24px}
+.chapters b {font-weight:550}
+.chapters [aria-current] {box-shadow:inset 0 -3px var(--sea);color:var(--sea);background:#f4f9f7}
+.chapters [aria-current] span {color:white;background:var(--sea);border-color:var(--sea)}
+.chapters button:focus-visible {outline-offset:-4px}
+.scene {background:#fafcf9;border-right:1px solid var(--line);display:flex;flex-direction:column;min-width:0}
+.scene-head {display:flex;align-items:center;justify-content:space-between;padding:18px 22px 4px;gap:4px}
+#caption {font-size:15px;font-weight:600;color:var(--ink)}
+#powers,#choices:not([hidden]) {display:flex;gap:4px;align-items:center}
+#powers span {color:var(--muted);font-size:13px;margin-right:5px}
+.walk button {transition:none}
+#powers button,#choices button,#action {font-size:14px;min-height:37px}
+#powers button {padding:6px 12px}
+#powers [aria-pressed=true],#choices [aria-pressed=true] {background:var(--ink);color:white;border-color:var(--ink)}
+#field {position:relative;min-height:clamp(355px,47vh,560px);flex:1}
+#drawing {position:absolute;width:100%;height:100%;display:block}
+#drawing text {font:600 14px -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}
+#tools {display:grid;place-items:center;min-height:74px;padding:8px 20px 21px}
+#scrub {width:min(100%,500px)}
+#scrub:not([hidden]) {display:flex;gap:18px;align-items:center}
+#action {min-width:106px;color:var(--sea);font-weight:650}
+#position {margin:0;min-width:0;height:36px}
+.lesson {padding:clamp(22px,2.7vw,39px);display:flex;flex-direction:column}
+.eyebrow {color:var(--sea);text-transform:uppercase;letter-spacing:.105em;font-weight:650;font-size:12px;margin-bottom:12px}
+.lesson h2 {line-height:1.07;font-size:clamp(32px,3vw,44px);margin-bottom:20px}
+#explanation {font-size:17px;color:#405564;line-height:1.5}
+#explanation p+p {margin-top:13px}
+#explanation b {color:var(--ink)}
+#explanation .a,.finding strong {color:var(--sea)}
+#explanation .b {color:var(--blue)}
+#explanation .seam {color:var(--ember)}
+.finding {margin:24px 0;border-top:1px solid var(--line);padding-top:17px}
+.finding strong {display:block;font:normal 30px Georgia,serif;letter-spacing:-.02em;font-variant-numeric:lining-nums;margin-bottom:5px}
+.finding p,.proof-detail p {font-size:15px;color:var(--muted);line-height:1.5}
+.travel {margin-top:auto;display:flex;justify-content:space-between;gap:10px}
+.travel button {min-height:44px;font-size:15px}
+#advance {background:var(--sea);color:white;border-color:var(--sea);padding-inline:19px}
+#advance:hover {background:#00514d}
+.proof-detail {grid-column:1/-1;border-top:1px solid var(--line)}
+.proof-detail summary {font-size:15px;font-weight:600;color:var(--sea);cursor:pointer;padding:18px 24px}
+#general {display:grid;grid-template-columns:1fr 1fr;padding:0 24px 24px;gap:24px}
+#general b {color:var(--ink)}
+@media (max-width:870px) {
+  .chapters button {font-size:13px;gap:6px}
+  #caption {font-size:14px}
+  .scene-head {padding:12px 12px 0}
+  #powers button {padding:6px 9px}
+}
+@media (max-width:790px) {
+  .walk main {grid-template-columns:1fr}
+  .scene {border-right:none;border-bottom:1px solid var(--line)}
+  .chapters {display:flex}
+  .chapters button {flex:1;padding:9px 5px}
+  .chapters [aria-current] {flex:auto;padding-inline:8px}
+  .chapters button:not([aria-current]) b {position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+  #field {min-height:clamp(240px,72vw,390px)}
+  #tools {min-height:53px;padding:4px 12px 12px}
+  #scrub {gap:10px}
+  .lesson {padding:19px}
+  .lesson h2 {margin-bottom:12px;font-size:30px}
+  .eyebrow {margin-bottom:6px;font-size:11px}
+  #explanation {font-size:16px}
+  #explanation p+p {margin-top:8px}
+  .finding {margin:14px 0;padding-top:12px}
+  .finding strong {font-size:25px;margin-bottom:2px}
+  #general {grid-template-columns:1fr;gap:12px;padding:0 18px 16px}
+  .proof-detail summary {padding:15px 18px;font-size:14px}
+}
+@media (max-width:510px) {
+  #powers button,#choices button,#action {font-size:13px;padding:7px 9px}
+  #drawing text {font-size:12px}
+  #action {min-width:85px}
+}
+@media (max-width:359px) {
+  .scene-head {padding:10px 8px 0}
+  #powers span {font-size:11px;margin-right:1px}
+  #caption,.chapters button,#choices button {font-size:12px}
+  #choices button {padding-inline:6px}
+  #powers button {padding-inline:8px}
+  .lesson {padding:15px}
+  #drawing text {font-size:11px}
+}
+@media (min-width:791px) and (max-width:915px), (max-width:379px) {
+  #powers span {display:none}
+}
+#detail {float:right;margin-left:10px;width:70px;border-radius:10px;background:#f3f7f5}
+#detail[hidden] {display:none}
+@media (max-width:380px) {
+  #detail {width:57px;margin-left:5px}
+  .finding:has(#detail:not([hidden])) strong {font-size:22px}
+}

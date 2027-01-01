@@ -45,7 +45,11 @@ assert (ROOT / NOTE).read_bytes().startswith(b'%PDF-')
 with tempfile.TemporaryDirectory(dir=ROOT) as temp:
     site = Path(temp) / 'site'
     build(site)
-    assert {p.name for p in site.iterdir()} == {'index.html','app.js','style.css','growth.js',NOTE}
-    Links(site / 'index.html')
-    assert '../' not in (site / 'index.html').read_text()
-print('Checked local links, SVG descriptions and the five-file Pages package.')
+    assert {p.name for p in site.iterdir()} == {
+        'index.html', 'app.js', 'style.css', 'growth.js', NOTE,
+        'proof.html', 'proof-model.js', 'proof.js', 'proof.css'
+    }
+    for page in site.glob('*.html'):
+        Links(page)
+        assert '../' not in page.read_text()
+print('Checked local links, SVG descriptions and the offline explorer and walkthrough.')

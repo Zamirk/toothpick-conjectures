@@ -4,7 +4,21 @@ from itertools import chain
 from sys import argv
 from sim import D, edge, step, opp
 
-def process(kind):
+def process(kind, *, boundary='source'):
+    if boundary not in {'source', 'both', 'interior', 'unbounded', 'back'}:
+        raise ValueError(boundary)
+    if kind not in {'N', 'W'} and boundary != 'source':
+        raise ValueError('Boundary variants apply to triangles only')
+
+    def allowed(x, y):
+        if boundary == 'unbounded':
+            return True
+        if kind == 'W':
+            return x > 2*abs(y) if boundary == 'interior' else w_eligible(x,y)
+        if kind == 'N':
+            return (x < 2*y and y < 2*x) if boundary == 'interior' else n_eligible(x,y)
+        return True
+
     if kind == 'P':
         tips={D[d]:d for d in (0,2,4,6)}
     else:
@@ -12,12 +26,16 @@ def process(kind):
         tips={D[d]:d}
     add={edge((0,0),p) for p in tips}
     if kind=='F': tips[(0,0)]=5
+    if boundary == 'back':
+        tips[(0,0)] = (d+4)%8
     used,vertices=set(add),set(tips)|{(0,0)}
     while True:
         candidates=defaultdict(list)
         for p,d in tips.items():
             for i in ((d-1)%8,(d+1)%8):
                 q=step(p,i)
+                if boundary == 'both' and not allowed(*q):
+                    continue
                 candidates[edge(p,q)].append((p,i,q))
         accepted={e for e in candidates if e not in used and opp(e) not in used and opp(e) not in candidates}
         yield tips, add, vertices, used, {e:candidates[e] for e in accepted}
@@ -25,8 +43,7 @@ def process(kind):
         for e in accepted:
             for p,d,q in candidates[e]:
                 if q not in vertices: incoming[q].append(d)
-        tips={q:l[0] for q,l in incoming.items() if len(l)==1 and
-              (kind!='N' or n_eligible(*q)) and (kind!='W' or w_eligible(*q))}
+        tips={q:l[0] for q,l in incoming.items() if len(l)==1 and allowed(*q)}
         add=accepted
         used.update(add)
         vertices.update(incoming)

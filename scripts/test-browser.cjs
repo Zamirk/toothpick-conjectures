@@ -35,7 +35,7 @@ const assert = require('node:assert/strict');
       assert.equal(await read('#tips'),'16');
       assert.equal(await read('#total'),'209');
       await fits();
-      const note = await p.locator('header a').evaluate(el=>el.href);
+      const note = await p.locator('header a[href$=".pdf"]').evaluate(el=>el.href);
       assert(require('node:fs').existsSync(require('node:url').fileURLToPath(note)));
       await click('#back');
       assert.equal(await read('#round'),'9');
@@ -102,8 +102,92 @@ const assert = require('node:assert/strict');
         await fits();
       }
       assert.equal(await p.locator('.layers canvas').count(),3);
+      await click('header a[href="proof.html"]');
+      await p.waitForURL('**/proof.html');
+      if (width!==1280) await p.emulateMedia({reducedMotion:'reduce'});
+      const move = async value => {
+        await p.locator('#position').evaluate((el,n)=>{
+          el.value=n;
+          el.dispatchEvent(new Event('input'));
+        },value);
+      };
+      const count = async n => assert.equal(await p.locator('#geometry circle').count(),n);
+      // Compare the actual rendered line segments in screen coordinates.
+      const aligned = async () => p.evaluate(()=>{
+        const segments = el => {
+          const matrix = el.getScreenCTM();
+          return el.getAttribute('d').split('M').slice(1).map(pair=>pair.split('L').flatMap(p=>{
+            const [x,y] = p.split(',').map(Number);
+            const q = new DOMPoint(x,y).matrixTransform(matrix);
+            return [q.x,q.y];
+          })).sort((a,b)=>a[0]-b[0] || a[1]-b[1] || a[2]-b[2] || a[3]-b[3]);
+        };
+        const target = segments(document.querySelector('#target'));
+        const overlay = segments(document.querySelector('#overlay'));
+        // The SVG matrices store floating-point translations. Compare absolute
+        // distances in CSS pixels to avoid rounding across decimal boundaries.
+        return target.length>0 && target.length===overlay.length &&
+          target.every((edge,i)=>edge.every((v,j)=>Math.abs(v-overlay[i][j])<.001));
+      });
+      await count(16);
+      await click('#choices button:first-child');
+      await count(0);
+      await click('#choices button:last-child');
+      await count(4);
+      await fits();
+      await p.keyboard.press('ArrowRight');
+      for (const n of [71,29]) {
+        assert.equal(await read('#value'),n+' matching edges');
+        await move(42);
+        assert.equal(await aligned(),false);
+        await p.locator('#position').press('ArrowRight');
+        assert.equal(await p.locator('#position').inputValue(),'43');
+        await click('#action');
+        await p.getByRole('button',{name:'Separate',exact:true}).waitFor({timeout:4000});
+        assert(await aligned());
+        await count(n===71 ? 1 : 2);
+        await fits();
+        for (const power of [2,3]) {
+          await click('#powers button:nth-of-type('+power+')');
+          assert(await aligned());
+        }
+        await click('#powers button:first-of-type');
+        await click('#advance');
+      }
+      assert.equal(await read('#value'),'6 shared edges');
+      await click('#action');
+      assert.equal(await read('#value'),'1 shared edge');
+      await click('#action');
+      assert.equal(await read('#caption'),'Round 5 of 9');
+      await move(8);
+      assert.equal(await read('#value'),'5 shared edges');
+      await click('#advance');
+      await count(4);
+      await click('#advance');
+      await count(16);
+      await click('#advance');
+      assert.equal(await read('#value'),'4 × 4 × 2 = 32');
+      for (const [i,n] of [[1,10],[2,18],[3,34]]) {
+        await click('#powers button:nth-of-type('+i+')');
+        assert.equal(await read('#caption'),'Round '+n);
+        await count(16);
+        assert(await p.locator('#detail').isVisible());
+        const arms = await p.locator('#detail path').last().getAttribute('d');
+        assert.equal(arms.split('M').length-1,2);
+        await fits();
+      }
+      await click('summary');
+      assert((await read('#general')).includes('Count.lean'));
+      await click('#advance');
+      await click('.chapters button:nth-child(3)');
+      await click('#previous');
+      assert.equal(await read('#value'),'1085 matching edges');
+      await fits();
+      await click('header a[href="index.html"]');
+      await p.waitForURL('**/index.html');
+      assert.equal(await read('#added'),'32');
       assert.deepEqual(errors,[]);
-      console.log(width+'px: navigation, base cases, layers, pan, fit, chart, playback, guide, note link, layout and no external requests passed.');
+      console.log(width+'px: navigation, base cases, layers, pan, fit, chart, playback, guide, note link, all five proof steps, overlay alignment, layout and no external requests passed.');
       await p.close();
     }
   } finally {await browser.close()}

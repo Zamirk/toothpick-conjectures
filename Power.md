@@ -10,6 +10,8 @@ The difficult part is ruling out extra tips inside the figure. We do this by com
 
 This is a guide to the proof, with the longer auxiliary argument in the linked Lean files. The [verification record](Verification.md) identifies the theorem, its dependencies and the scope of the checks.
 
+**Try the comparison.** Open [the walkthrough](explorer/proof.html) from a local copy. Slide the two regions into place, follow the shared boundary and reveal all 32 branches. The expandable text under each diagram connects the examples to the proof below.
+
 ## 1. The model
 
 Start with the single segment from $(0,0)$ to $(1,1)$. A *fresh tip* is a vertex absent before this round and incident to exactly one stick after the round. Both ends of the first stick qualify. From each fresh tip, turn the incoming direction by 45° to either side and go to the nearest grid point. This makes an angle of 135° measured back toward the parent.

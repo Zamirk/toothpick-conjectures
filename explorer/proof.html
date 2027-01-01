@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:">
+  <title>Toothpick conjectures · Why 32? · Proof walkthrough</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="growth.js"></script>
+  <link rel="stylesheet" href="proof.css">
+  <script defer src="proof-model.js"></script>
+  <script defer src="proof.js"></script>
+</head>
+<body class="walk">
+<header>
+  <div class="brand">
+    <svg viewBox="0 0 42 42" width="38" height="38" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3.3" stroke-linecap="round">
+      <path d="M14 28L28 14"/><path stroke="#b84219" d="M14 39V28H3M28 3V14H39"/>
+      <circle cx="14" cy="28" r="2" fill="currentColor"/><circle cx="28" cy="14" r="2" fill="currentColor"/>
+    </svg>
+    <h1>Toothpick conjectures</h1><span class="code">OEIS A194271</span>
+  </div>
+  <nav class="links" aria-label="Further reading">
+    <a href="index.html"><span aria-hidden="true">←</span> Growth explorer</a>
+    <a href="../Toothpick-conjectures.pdf#page=2" target="_blank" rel="noopener">Illustrated notes <span aria-hidden="true">↗</span></a>
+  </nav>
+</header>
+<main>
+  <nav class="chapters" aria-label="Proof steps">
+    <button aria-current="step"><span>1</span> <b>Find the tips</b></button>
+    <button><span>2</span> <b>Earlier plus</b></button>
+    <button><span>3</span> <b>Later plus</b></button>
+    <button><span>4</span> <b>The zigzag</b></button>
+    <button><span>5</span> <b>Count the arms</b></button>
+  </nav>
+  <section class="scene" aria-label="Interactive diagram">
+    <div class="scene-head">
+      <span id="caption"></span>
+      <div id="powers" role="group" aria-label="Power of two">
+        <span aria-hidden="true">Power</span>
+        <button aria-pressed="true">8</button><button>16</button><button>32</button>
+      </div>
+    </div>
+    <div id="field">
+      <svg id="drawing" role="img" aria-labelledby="description" xmlns="http://www.w3.org/2000/svg">
+        <title id="description">Comparison of the two growth patterns</title>
+        <g id="geometry"></g>
+      </svg>
+    </div>
+    <div id="tools">
+      <div id="choices" role="group" aria-label="Highlight in the drawing"></div>
+      <div id="scrub" hidden>
+        <input type="range" id="position" min="0" max="100" value="0" aria-label="Overlay the selected edges">
+        <button id="action">Overlay</button>
+      </div>
+    </div>
+  </section>
+  <section class="lesson" aria-label="Proof walkthrough">
+    <div id="lesson-text" aria-live="polite" aria-atomic="true">
+      <p class="eyebrow" id="chapter">Why 32? · Step 1 of 5</p>
+      <h2 id="heading">Find every tip</h2>
+      <div id="explanation"></div>
+    </div>
+    <div class="finding">
+      <svg id="detail" hidden viewBox="0 0 76 76" role="img"
+           aria-label="Close-up of one diagonal arriving at a fresh tip and two arms leaving it"></svg>
+      <strong id="value"></strong>
+      <p id="observation" aria-live="polite"></p>
+    </div>
+    <div class="travel">
+      <button id="previous" aria-label="Previous step">← Back</button>
+      <button id="advance">Next step →</button>
+    </div>
+  </section>
+  <details class="proof-detail">
+    <summary>How the argument works for every power of two</summary>
+    <div id="general"></div>
+  </details>
+</main>
+<footer><span>These examples illustrate the proof. See Power.md and Proofs/A194271.lean for the full argument.</span>
+  <span>Use ← and → to change steps.</span></footer>
+<noscript>Enable JavaScript locally for the walkthrough or open the illustrated notes above.</noscript>
+</body>
+</html>

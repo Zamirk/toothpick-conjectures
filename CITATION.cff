@@ -1,0 +1,19 @@
+cff-version: 1.2.0
+type: software
+message: "Please cite this repository and identify the commit you used. See ATTRIBUTION.md for the original problem, data and prior proofs."
+title: "Why 32 toothpicks keep coming back"
+authors:
+  - given-names: Samir
+    family-names: Kahvedzic
+repository-code: "https://github.com/Zamirk/toothpick-conjectures"
+abstract: >-
+  Lean proofs of two counting results for the single-diagonal toothpick
+  process in OEIS A194271. The first gives 32 new edges two rounds after
+  every power of two from eight onward. The second relates the increments
+  to two triangle processes with a fixed origin and a boundary test on
+  branching tips. Includes interactive diagrams and reproducible checks.
+keywords:
+  - Lean
+  - combinatorics
+  - lattice growth
+  - OEIS A194271

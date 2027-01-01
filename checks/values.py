@@ -1,12 +1,9 @@
 """Recompute the original signed expression through the last A194271 data point."""
-from pathlib import Path
+from itertools import accumulate, islice
+
 from check_charts import process
-from itertools import islice,accumulate
-def read(n):
-    path=Path(__file__).resolve().parents[1]/'data'/(n+'.seq')
-    rows=path.read_text().splitlines()
-    assert any(line.startswith('%O '+n+' 0,') for line in rows)
-    return list(map(int,''.join(line.split()[2] for line in rows if line[:2] in ('%S','%T','%U')).split(',')))
+from snapshots import read
+
 a=read('A194271')
 b=read('A194441')
 c=read('A194443')
